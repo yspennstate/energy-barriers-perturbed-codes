@@ -1,0 +1,970 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1.15in]{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{longtable,array}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usetikzlibrary{patterns,arrows.meta}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,nameinlink,nosort]{cleveref}
+\emergencystretch=2em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\C}{\mathbb C}
+\newcommand{\F}{\mathbb F}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\ad}{ad}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\diam}{diam}
+\newcommand{\G}{\mathcal G}
+\newcommand{\Sc}{\mathcal S}
+\newcommand{\A}{\mathcal A}
+\newcommand{\Lc}{\mathcal L}
+\newcommand{\Nn}{\mathsf N}
+\newcommand{\eps}{\varepsilon}
+\renewcommand{\paragraph}[1]{\par\medskip\noindent\textbf{#1}\ }
+
+\makeatletter
+\def\@settitle{\begin{center}\baselineskip20\p@\relax\bfseries\Large\@title\end{center}}
+\makeatother
+
+\title[Energy barriers and perturbations]{Energy barriers protect quantum memories against perturbations of the Hamiltonian}
+\author{Yitzchak Shmalo}
+\thanks{Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel. Work done while in research partnership with Axia (BRAG Research Partnership).}
+
+\subjclass[2020]{Primary 81P73; Secondary 82B10, 81P40, 82C10}
+\keywords{Quantum memory, energy barrier, stabilizer codes, topological order, thermal noise, cubic code}
+
+\hypersetup{pdftitle={Energy barriers protect quantum memories against perturbations of the Hamiltonian},pdfauthor={Yitzchak Shmalo}}
+
+\pagestyle{plain}
+\begin{document}
+
+\begin{abstract}
+A stabilizer Hamiltonian with a large energy barrier between its ground states keeps quantum information for a long time at low temperature. We prove that this remains true when a weak local perturbation is added to the Hamiltonian, for systems whose number of checks is at most $e^{c\beta}$ with a small constant $c$. For every stabilizer code on a lattice with local topological order, the storage time in the ground space of the perturbed Hamiltonian is at least the time given by an Arrhenius law with the energy barrier of the unperturbed code, as long as this time is smaller than an exponential of the length scales of the code. The loss in the exponent is small when the perturbation and $c$ are small. The dynamics can be any quasi-local Markovian evolution that preserves the Gibbs state of the perturbed Hamiltonian, and detailed balance is not needed. For Haah's cubic code on a torus of side $L$ with $C(\beta\log\beta)^2\le L\le e^{c\beta}$, and for dynamics of a fixed finite range with total rate at most $L^3$, the storage time is at least $L^{c\beta}$, so at the best size it is at least $e^{c\beta^2}$. Bravyi and Haah proved this law for the unperturbed code.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+\subsection{The question}\label{sub:question}
+A quantum memory is passive if it keeps its state without active error correction, in contact with a heat bath. The standard candidates are stabilizer Hamiltonians, that is, sums of commuting Pauli operators, whose ground space is a quantum error correcting code. To go from one ground state to another by local operations one has to pass through states of higher energy. The least energy that is needed is the \emph{energy barrier} $\Delta$ of the code. If the bath has the inverse temperature $\beta$, one expects a storage time of order $e^{c\beta\Delta}$. For stabilizer Hamiltonians there are rigorous results of this kind. For the four-dimensional toric code they go back to Dennis, Kitaev, Landahl and Preskill \cite{DKLP} and to Alicki, Horodecki, Horodecki and Horodecki \cite{AHHH}. For general codes Bravyi and Haah \cite{BH2} bound the storage time from below through the barrier. Temme \cite{Temme}, and Temme and Kastoryano \cite{TK}, bound the thermalization time from above through a generalization of it. Recently Balasubramanian, Davydova and Lin \cite{BDL} treated a code in three dimensions. Wang \cite{Wang} gives lower and upper bounds for the lifetime of local stabilizer memories. See \cite{BrownReview} for a review.
+
+A real Hamiltonian is never exactly a sum of commuting Pauli operators. For ground states this is not a problem: the ground space of a stabilizer Hamiltonian with local topological order is stable under weak local perturbations. Bravyi, Hastings and Michalakis \cite{BHM} proved this, Bravyi and Hastings \cite{BH0} gave a short proof, and Michalakis and Zwolak \cite{MP} extended it to frustration-free Hamiltonians. De Roeck, Khemani, Li, O'Dea and Rakovszky \cite{DKLOR} and Yin and Lucas \cite{YL} treat low-density parity-check codes on general graphs. For the storage time at positive temperature the argument with the energy barrier is not directly available, because the perturbed Hamiltonian has no eigenbasis of states with a sharp number of violated checks. It is therefore a natural question whether the energy barrier of the unperturbed code still protects the information. For codes whose barrier is linear in the size of the system, or whose checks satisfy a linear soundness condition, positive answers are known. Rakovszky, Placke, Breuckmann and Khemani \cite{RPBK} obtain long-lived states by a bottleneck argument, and Yu and Wei \cite{YW} treat closed systems under time-dependent perturbations. The papers \cite{DLV,LMF,YLKR} treat weak local perturbations at a fixed temperature, for instance of the four-dimensional toric code. In the case of a linear barrier Goel \cite{Goel} proves a storage time that is exponential in the number of qubits, for perturbations whose norm is at most a small constant times this number, and the constant does not depend on the temperature. For one family of codes in three dimensions the question is treated by Hayden \cite{Hayden}. The barriers of most known codes in three dimensions are smaller. In Haah's cubic code \cite{Haah} the barrier grows like $\log L$ \cite{BH1}, and Bravyi and Haah proved that the storage time for thermal noise at low temperature is at least $L^{c\beta}$ as long as $L\le e^{c\beta}$ \cite{BH2}. This property is called partial self-correction.
+
+In this paper we prove that an energy barrier still protects the information after a perturbation, in systems whose number of checks is at most exponential in $\beta$. The storage time is governed by the barrier of the unperturbed code, and the exponent per violated check is nearly that of the unperturbed code when the number of checks is at most $e^{c\beta}$ with a small constant $c$. The dynamics is any quasi-local Markovian evolution that leaves the Gibbs state of the perturbed Hamiltonian invariant.
+
+\subsection{Codes}\label{sub:codes}
+\phantomsection\label{nt:Lambda}Let $\Lambda$ be a finite set of $n$ qubits. We regard $\Lambda$ as the vertex set of a graph, and we assume that there are constants $C_0$ and $d$ such that
+\begin{equation}\label{eq:growth}
+\abs{B(x,r)}\le C_0(1+r)^d\qquad(x\in\Lambda,\ r\ge0),
+\end{equation}
+where $B(x,r)$ is the ball of radius $r$ in the graph distance. Let $g_s$, $s\in\Sc$, be commuting Pauli operators, that is, tensor products of Pauli matrices with a sign $\pm1$. We call them \emph{checks}. \phantomsection\label{nt:G}Let $\G$ be the group generated by the checks and assume $-1\notin\G$. We assume that the qubits in $\supp g_s$ are pairwise adjacent, and that every qubit belongs to the support of at most $w$ checks. For checks of any finite range the first condition can be achieved by adding edges to the graph. Let
+\phantomsection\label{nt:H}\begin{equation}\label{eq:H}
+H_0=\sum_{s\in\Sc}J_sn_s,\qquad n_s=\tfrac12(1-g_s),\qquad J_s\ge J>0,\qquad H=H_0+V,\qquad V=\sum_XV_X .
+\end{equation}
+The sum for $V$ is over the connected sets $X\subset\Lambda$, and $V_X=V_X^*$ acts on the qubits in $X$. \phantomsection\label{nt:eps}The strength of $V$ is measured by
+\begin{equation}\label{eq:eps}
+\eps=\frac1J\sup_{x\in\Lambda}\sum_{X\ni x}\norm{V_X}e^{b\abs X},
+\end{equation}
+where $b\ge2$ is a constant that depends only on $C_0$, $d$ and $w$ and is chosen in \eqref{eq:b}.
+
+\phantomsection\label{nt:k}The code space is the space of the vectors $\psi$ with $g_s\psi=\psi$ for all $s$. It is the ground space of $H_0$. Its dimension is $2^k$, and we assume $k\ge1$. For a Pauli operator $Q$ let $\partial Q\in\{0,1\}^{\Sc}$ be the \emph{syndrome} of $Q$, where $(\partial Q)_s=1$ if $Q$ anticommutes with $g_s$. \phantomsection\label{nt:abs}We write $\abs Q$ for the number of qubits in $\supp Q$ and $\abs c$ for the number of violated checks, that is, of the $s$ with $c_s=1$, of a syndrome $c$. If $\partial Q=0$, then $Q$ maps the code space to itself. It acts there as a multiple of the identity if and only if $Q\in\G$ up to a phase. In this case we call $Q$ \emph{trivial}.
+
+\begin{definition}\label{def:LO}
+\phantomsection\label{nt:LO}Let $\ell\ge1$ and $\kappa\ge1$. The code has \emph{local order} up to size $\ell$, with the constant $\kappa$, if for every connected set $R\subset\Lambda$ with $\abs R\le\ell$
+\begin{enumerate}[label=(\alph*)]
+\item every Pauli operator $Q$ with $\supp Q\subset R$ and $\partial Q=0$ is trivial;
+\item every $g\in\G$ with $\supp g\subset R$ is a product of checks whose supports are contained in $\{x:\dist(x,R)\le\kappa\abs R\}$.
+\end{enumerate}
+\end{definition}
+
+Conditions of this kind are standard for the stability of the ground space \cite{BHM,MP}. Part (a) says that small connected sets do not see the logical operators.
+
+\begin{definition}\label{def:barrier}
+\phantomsection\label{nt:Delta}Let $r\ge1$. The \emph{energy barrier} $\Delta_r$ for steps of size $r$ is the largest integer $m\ge0$ with the following property. If $Q_1,\dots,Q_T$ are Pauli operators with $\abs{Q_i}\le r$, if all products $Q_i\cdots Q_1$ violate fewer than $m$ checks, and if $\partial(Q_T\cdots Q_1)=0$, then $Q_T\cdots Q_1$ is trivial.
+\end{definition}
+
+So one cannot perform a logical operation by steps of size $r$ without violating at least $\Delta_r$ checks at some time. The usual energy barrier is $\Delta_1$. The number $\Delta_r$ is positive if and only if the distance of the code is larger than $r$. If a step of size $r$ is made qubit by qubit, at most $wr$ checks are violated in addition. Hence
+\begin{equation}\label{eq:Deltas}
+\Delta_r\ge\Delta_1-wr .
+\end{equation}
+
+\subsection{Dynamics}\label{sub:dynamics}
+\phantomsection\label{nt:Lc}We consider a Markovian evolution $e^{t\Lc}$ with
+\begin{equation}\label{eq:L}
+\Lc(X)=i\Bigl[\sum_jh_j,X\Bigr]+\sum_j\Bigl(L_j^*XL_j-\tfrac12L_j^*L_jX-\tfrac12XL_j^*L_j\Bigr),\qquad h_j=h_j^*,
+\end{equation}
+in the Heisenberg picture. The number of the terms is finite. We assume that the Gibbs state of $H$ is invariant,
+\begin{equation}\label{eq:inv}
+\Tr\bigl(e^{-\beta H}\Lc(X)\bigr)=0\qquad\text{for all }X,
+\end{equation}
+and that the terms are quasi-local. \phantomsection\label{nt:tau}More precisely, there is a decreasing function $\tau$ with the following property. If $Y$ is one of the $h_j$ or $L_j$, then for every integer $r\ge1$ there is an operator $Y'$ that acts on a connected set of at most $r$ qubits, such that $\norm{Y'}\le2\norm Y$ and $\norm{Y-Y'}\le\tau(r)\norm Y$. If the terms act on connected sets of at most $r_0$ qubits, then $\tau(r)=0$ for $r\ge r_0$. \phantomsection\label{nt:nu}Let
+\begin{equation}\label{eq:nu}
+\nu=\sum_j\norm{h_j}+\sum_j\norm{L_j}^2 .
+\end{equation}
+This is a bound for the total rate of the evolution, and it is of order $n$ in the usual cases. No detailed balance is assumed. For every $H$ there are evolutions of this kind that do satisfy a detailed balance condition \cite{CKG}.
+
+\phantomsection\label{nt:F}Let $\widetilde P$ be the spectral projection of $H$ for its $2^k$ lowest eigenvalues, counted with multiplicity. We store $k$ qubits in the range of $\widetilde P$ by an isometry $W:(\C^2)^{\otimes k}\to\operatorname{ran}\widetilde P$, let the system evolve for the time $t$, and apply a recovery channel $\mathcal R$ to get $k$ qubits. The entanglement fidelity $F(t)$ is the overlap of a maximally entangled state of the $k$ qubits and $k$ reference qubits with the state that we get if this is done to the first $k$ qubits. If $F(t)$ is close to $1$, all states of the $k$ qubits are preserved, also with their entanglement with other systems.
+
+\subsection{Results}\label{sub:results}
+
+\begin{theorem}\label{thm:main}
+There are constants \phantomsection\label{nt:const}$C$, $c>0$ and $\eps_0>0$ that depend only on $C_0$, $d$, $w$ and $\kappa$ with the following property. Let the code have local order up to size $\ell$ and let $\eps\le\eps_0$. Let $\beta>0$ be such that
+\phantomsection\label{nt:x}\begin{equation}\label{eq:x}
+x=2\abs\Sc\,e^{-\beta J(1-C\eps)}\le1 .
+\end{equation}
+Then there is an isometry $W$ that depends only on $H$, and for all integers $q\ge1$ and $1\le m\le\Delta_{3q}$ there is a recovery channel $\mathcal R$ that depends only on $H$, $q$ and $m$, such that for all evolutions as in \cref{sub:dynamics} and all $t\ge0$
+\begin{equation}\label{eq:main}
+1-F(t)\le C\nu t\bigl(x^m+e^{-cq}+\tau(cq)+\eta\bigr)+C\eta,\qquad\eta=\beta J\eps\,n\,e^{-\ell} .
+\end{equation}
+\end{theorem}
+
+Here we set $\tau(r)=1$ for $r<1$. The term $\eta$ is exponentially small in the length on which the code has local order. It bounds the effect of the splitting of the $2^k$ lowest eigenvalues of $H$. The other terms say that the information is lost at the rate at which the thermal noise produces $m$ violated checks at the same time, or a step of size about $q$. The free parameter $q$ is needed because a perturbation of strength $\eps$ produces steps of size $r$ with an amplitude that is exponentially small in $r$ but not zero.
+
+The main term is
+\[
+x^{-m}=\exp\bigl(\beta J(1-C\eps)m-m\log(2\abs\Sc)\bigr).
+\]
+Suppose that $\beta J\ge C\log n$, and that $q$ and $\ell$ are at least $C\beta Jm$ with $m=\Delta_{3q}$. Then this term is the largest one, and the storage time is at least the time given by an Arrhenius law with the barrier $J\Delta_{3q}$. The perturbation changes the exponent only by a factor $1-O(\eps)$. A condition on $q$ and $\ell$ cannot be omitted. For a fixed code and $\beta\to\infty$ the lower bound for the storage time stays bounded, and this is correct: if $V$ splits the lowest eigenvalues of $H$ by $\delta>0$, then the evolution generated by $H$ alone, which preserves $\rho$, rotates a stored superposition by the angle $\pi$ in the time $\pi/\delta$ for every $\beta$. For $\eps=0$ the terms $D$ and $E$ in \cref{sub:method} vanish, and the proof gives \eqref{eq:main} without the term $e^{-cq}$. So for local terms of the evolution we can then take $q$ to be a constant. Condition \eqref{eq:x} says that a typical thermal state has few violated checks in the whole system. A condition of this kind is needed at this level of generality: at a fixed temperature the cubic code thermalizes in a short time when $L\to\infty$ \cite{SCCW}.
+
+By \eqref{eq:Deltas} the theorem applies to all codes with a large barrier $\Delta_1$.
+
+\begin{corollary}\label{cor:general}
+In the situation of \cref{thm:main} let $0<\delta<1$ and suppose $\delta\Delta_1\ge3w$. Then
+\[
+1-F(t)\le C\nu t\bigl(x^{(1-\delta)\Delta_1}+e^{-c\delta\Delta_1}+\tau(c\delta\Delta_1)+\eta\bigr)+C\eta .
+\]
+\end{corollary}
+
+\begin{proof}
+Take $q=\lfloor\delta\Delta_1/(3w)\rfloor$. Then $\Delta_{3q}\ge(1-\delta)\Delta_1$ by \eqref{eq:Deltas}, and $\Delta_{3q}$ is an integer.
+\end{proof}
+
+For the second result we consider the cubic code \cite[Code~1]{Haah}. There are two qubits at each vertex of the lattice $(\Z/L\Z)^3$ and two checks for each elementary cube, see \cref{sec:cubic}. So $n=\abs\Sc=2L^3$. For this code $k\ge1$ for every $L$, and $k$ depends on $L$ in an irregular way \cite{Haah}.
+
+\begin{theorem}\label{thm:cubic}
+There are numerical constants $C$, $c>0$ and $\eps_0>0$ with the following property. Let $H_0$ be the Hamiltonian of the cubic code with $J_s=J$ for all $s$, and let $\eps\le\eps_0$. Let $\beta J\ge C$ and $C\le L\le e^{\beta J/8}$. For all evolutions as in \cref{sub:dynamics} with terms that act on connected sets of at most $r_0$ qubits, and with $\nu\le L^3$, we have
+\begin{equation}\label{eq:cubic}
+F(t)\ge1-CtL^3\bigl(L^{-c\beta J}+(1+\beta J)e^{-c\sqrt L}\bigr)-C\beta Je^{-cL}\qquad\text{if }\sqrt L\ge Cr_0 .
+\end{equation}
+\end{theorem}
+
+The term $L^{-c\beta J}$ is the larger one in \eqref{eq:cubic} if $L\ge C(\beta J\log\beta J)^2$. Then the storage time is at least $L^{c\beta J}$ with a smaller constant $c$. If $\beta$ is large and $L=\lfloor e^{\beta J/8}\rfloor$, the storage time is at least $e^{c(\beta J)^2}$. For the unperturbed Hamiltonian and a particular evolution this was proved by Bravyi and Haah \cite{BH2}, who also describe an efficient decoder. The logarithmic barrier cannot be improved for this code \cite{BH1}.
+
+\subsection{Method}\label{sub:method}
+The picture is the following. To change the stored information the system has to cross the barrier. In the Gibbs state of $H_0$ a configuration with $m$ violated checks has at most the weight $e^{-\beta Jm}$, so the flow of probability through the top of the barrier is small. For $H$ this is not available as it stands, because already the ground states of $H$ contain violated checks with a density of order $\eps^2$. We replace the checks by dressed ones that are not violated in the ground states, and we show that the configurations at the top of the barrier still have a small weight. The proof has three steps.
+
+\emph{Dressing.} In \cref{sec:dress} we construct a quasi-local unitary operator $\mathcal U$ such that
+\[
+\mathcal U^*H\,\mathcal U=\text{const}+H_0+D+E .
+\]
+Here $E$ is of order $\eps Jne^{-\ell}$ in norm. The terms $D_R$ of $D$ have the property that they vanish on every state in which no check near $R$ is violated. So $D$ does not create excitations from nothing. This is a form of the block diagonalization in \cite{BHM,BH0,MP}. We solve one equation on every connected set, in a norm in which the number of excitations is compared with the energy denominator. This argument is taken from \cite{QDpaper}, where it was used for quantum double models.
+
+\emph{Trajectories.} In \cref{sec:traj} we expand the Gibbs state of $H_0+D$ in trajectories of the syndrome. The vacuum is decoupled from all other syndromes. The sum over all closed trajectories that are not at the vacuum is bounded by the partition function of independent violated checks, since the terms of $D$ are bounded by a small multiple of the number of violated checks as a quadratic form. It follows that up to an error $x^m+e^{-cq}$ every trajectory reaches, by steps of total size less than $q$, a syndrome with fewer than $m$ violated checks (\cref{prop:traj}).
+
+\emph{The boundary.} In \cref{sec:memory} we consider the set $A$ of all syndromes that can be reached from the vacuum by steps of size $3q$ through syndromes with fewer than $m$ violated checks. For $m\le\Delta_{3q}$ every syndrome that is within distance $q$ of $A$ has a correction that is unique up to elements of $\G$. A local term of the dynamics can change the corrected logical operators only at syndromes where the property of being near $A$ changes. We show that all trajectories through such syndromes belong to the small error above. This argument replaces the analysis of the individual excursions of the noise. It needs no information on the geometry of the excitations, only the number $\Delta_{3q}$.
+
+For the cubic code the barrier $\Delta_r$ for large steps is bounded below in \cref{sec:cubic}. We start the renormalization argument of Bravyi and Haah \cite{BH1} at the scale $r$ and simplify it in some places.
+
+\subsection{Earlier work}\label{sub:earlier}
+Bounds for the storage time of an unperturbed stabilizer Hamiltonian in terms of its barrier are proved in \cite{BH2,Temme,TK}, for evolutions of Davies type. In two dimensions the barrier is bounded \cite{BT}, and this is also true for more general commuting models \cite{LCP}. The code of Michnicki \cite{Michnicki} was the first one in three dimensions with a barrier that grows like a power of the size. The effect of entropy on the storage time in codes with a logarithmic barrier is discussed in \cite{SY}.
+
+For perturbed Hamiltonians, Rakovszky, Placke, Breuckmann and Khemani \cite{RPBK} prove by a bottleneck argument that quantum codes with extensive barriers have long-lived states under all local channels that preserve a Gibbs state, and that this holds in a neighbourhood of the Hamiltonian. Our dynamical argument is also a bottleneck argument. The papers \cite{DLV,LMF,YLKR} treat weak local perturbations of codes with a soundness condition and of codes whose excitations can be removed locally, for instance of the four-dimensional toric code, for $n\to\infty$ at a fixed temperature. In these cases the temperature threshold does not depend on $n$, which is stronger than \eqref{eq:x}. The cubic code and other codes with small barriers are not covered. Yu and Wei \cite{YW} consider closed systems, without a heat bath, and prove for certain codes that the state stays near a code word for an exponentially long time under time-dependent perturbations. Hayden \cite{Hayden} studies a family of welded codes in three dimensions, a variant of the one in \cite{BDL}, and proves that it remains a memory for perturbed dynamics at zero temperature and for unperturbed dynamics at positive temperature. A second part, announced there, treats perturbed dynamics at positive temperature. Its theorems are stated and formalised in Lean in \cite{HaydenLean}. They allow finite-range perturbations of constant strength, for $\beta$ in any interval $(\beta_c,\beta_{\max}]$ with a bound on the strength that may depend on $\beta_{\max}$, and for $\beta\ge C\log L$. For that family the first of these statements is stronger than what \cref{thm:main} gives, since the temperature does not depend on the size.
+
+In \cite{QDpaper} we proved that a quantum double model on the infinite plane with a weak local perturbation has exactly one thermal state at every positive temperature. So the infinite system stores nothing, but the result says nothing about the time for which a finite code keeps its information. From that proof we take the equation for the dressing operator. The estimate of the time, that is, \cref{prop:traj} and \cref{sec:memory}, is not contained in it.
+
+What is new here is the following. The theorem holds for every stabilizer code with local order on a lattice under the condition \eqref{eq:x}, and it involves only the energy barrier of the unperturbed code, with the exponent $\beta J(1-C\eps)-\log(2\abs\Sc)$ per violated check. This includes barriers that grow slower than every power of the size, such as that of the cubic code. The evolution can be any quasi-local one that preserves the Gibbs state, and the information is stored in the ground space of the perturbed Hamiltonian.
+
+\subsection{Conventions}\label{sub:conv}
+Constants $C$ and $c>0$ depend only on $C_0$, $d$, $w$ and $\kappa$ and may change from line to line. We write \phantomsection\label{nt:Cone}$C_1$ for the maximal number of qubits in a ball of radius $1$. Norms of operators are operator norms. Syndromes are added modulo $2$, and $0$ is the vacuum.
+
+\section{Regions}\label{sec:regions}
+
+In this section the code has local order up to size $\ell$ with the constant $\kappa$. We define algebras of operators on connected sets and the projections on the states without violated checks there.
+
+\subsection{Algebras of regions}\label{sub:algebras}
+\phantomsection\label{nt:region}A \emph{region} is a nonempty connected set $R\subset\Lambda$. Let $R^\circ$ be the set of all $s\in\Sc$ with $\supp g_s\subset R$. So $\abs{R^\circ}\le w\abs R$. \phantomsection\label{nt:AR}Let $\A_R$ be the algebra of the operators that act on the qubits in $R$ and commute with $g_s$ for all $s\notin R^\circ$. It is spanned by Pauli operators and contains $g_s$ for $s\in R^\circ$. If $R\subset R'$, then $\A_R\subset\A_{R'}$. If $R\cap R'=\emptyset$, then $\A_R$ and $\A_{R'}$ commute.
+
+\phantomsection\label{nt:Xplus}For a connected set $X$ let $X^+=\bigcup_{x\in X}B(x,1)$. This is a region with $\abs{X^+}\le C_1\abs X$. The support of a check that contains a point of $X$ is contained in $X^+$. So every operator that acts on the qubits in $X$ belongs to $\A_{X^+}$.
+
+\phantomsection\label{nt:Rbar}For a region $R$ let $\overline R=\{x\in\Lambda:\dist(x,R)\le\kappa\abs R\}$, and let $\overline R^\circ$ be the set of all $s$ with $\supp g_s\subset\overline R$. \phantomsection\label{nt:GR}Let $\G_R$ be the group of all $g\in\G$ with $\supp g\subset R$, \phantomsection\label{nt:PR}and let $P_R$ be the projection on the vectors $\psi$ with $g\psi=\psi$ for all $g\in\G_R$, see \cref{fig:region}. We have $P_R=\abs{\G_R}^{-1}\sum_{g\in\G_R}g\in\A_R$. A state in the range of $P_R$ has no violated check in $R^\circ$, that is, $n_sP_R=0$ for $s\in R^\circ$. The converse is not true in general, because an element of $\G_R$ can be a product of checks that are not contained in $R$. An example is a ring-shaped region $R$ in the toric code, for which $\G_R$ contains loop operators that measure the excitations in the hole of the ring. \phantomsection\label{nt:psi0}Let $\psi_0$ be a unit vector in the code space. Then $P_R\psi_0=\psi_0$ for all $R$, and $n_s\psi_0=0$ for all $s$.
+
+\begin{figure}[t]
+\centering
+\input{figs/region}
+\caption{A region $R$ in the toric code with a hole. (a) The operators in $\A_R$ act on $R$ and commute with the checks that are not contained in $R$. (b) The loop operator $g\in\G_R$ (thick line) is the product of the plaquette checks that it encloses, also of those in the hole. They are contained in $\overline R$. If the hole contains one violated plaquette (dot), then $P_R\psi=0$, although no check in $R$ is violated.}
+\label{fig:region}
+\end{figure}
+
+\begin{lemma}\label{lem:empty}
+Let $U$ be a region with $\abs U\le\ell$.
+\begin{enumerate}[label=(\alph*)]
+\item For every $X\in\A_U$ there is a number $c_U(X)$ with $P_UXP_U=c_U(X)P_U$.
+\item If $R\subset U$ is a region, then $P_U\le P_R$. If $n_s\psi=0$ for all $s\in\overline U^\circ$, then $P_U\psi=\psi$. In particular $1-P_U\le\sum_{s\in\overline U^\circ}n_s$.
+\item If $X\in\A_U$ and $X=XP_U$, then $\norm{X\psi_0}=\norm X$.
+\item If $X\in\A_U$, then $\prod_{s\in U^\circ}(1-n_s)\,(1-P_U)XP_U=0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) It is enough to consider a Pauli operator $Q\in\A_U$. If $Q$ anticommutes with $g_s$ for some $s\in U^\circ$, then $P_UQP_U=P_Ug_sQP_U=-P_UQg_sP_U=-P_UQP_U$, so $P_UQP_U=0$. Otherwise $\partial Q=0$, and $Q$ is a multiple of an element of $\G$ by part (a) of \cref{def:LO}. This element is in $\G_U$, so $QP_U$ is a multiple of $P_U$.
+
+(b) The first claim holds because $\G_R\subset\G_U$. Let $n_s\psi=0$ for all $s\in\overline U^\circ$. By part (b) of \cref{def:LO} every $g\in\G_U$ is a product of the $g_s$ with $s\in\overline U^\circ$, so $g\psi=\psi$. The last claim follows because all these operators commute.
+
+(c) By (a) the operator $X^*X=P_UX^*XP_U$ is a multiple of $P_U$, and $P_U\psi_0=\psi_0$.
+
+(d) Let $X'$ be the operator on the left. Since $X'=X'P_U$, by (c) it is enough to show $X'\psi_0=0$. Let $\psi=\prod_{s\in U^\circ}(1-n_s)X\psi_0$. Then $n_s\psi=0$ for $s\in U^\circ$. If $s\notin U^\circ$, then $n_s$ commutes with $X$, and $n_s\psi=0$ since $n_s\psi_0=0$. So $\psi$ is in the code space and $(1-P_U)\psi=0$. As $P_U$ commutes with $n_s$, we get $X'\psi_0=(1-P_U)\psi=0$.
+\end{proof}
+
+\subsection{Norms}\label{sub:norms}
+The arguments below use sums over the syndromes before and after the action of an operator. \phantomsection\label{nt:block}For a region $R$ and $\mu\in\{0,1\}^{R^\circ}$ let $\Pi_\mu$ be the projection on the states with $n_s=\mu_s$ for all $s\in R^\circ$. For $X\in\A_R$ let
+\begin{equation}\label{eq:block}
+\abs X=\max\Bigl(\sup_\mu\sum_{\mu'}\norm{\Pi_{\mu'}X\Pi_\mu},\ \sup_\mu\sum_{\mu'}\norm{\Pi_\mu X\Pi_{\mu'}}\Bigr).
+\end{equation}
+Then $\abs{X^*}=\abs X$, $\abs{XY}\le\abs X\abs Y$, and $\norm X\le\abs X$ by Schur's test. Also $\abs X\le2^{w\abs R}\norm X$, because there are at most $2^{w\abs R}$ projections $\Pi_\mu$. If $R\subset R'$, the norm of $X$ as an element of $\A_{R'}$ is not larger, because $X$ commutes with $n_s$ for $s\notin R^\circ$. Since $P_R=\Pi_0P_R$, where $\Pi_0$ is the projection for $\mu=0$, we have $\abs{P_R}=1$.
+
+\phantomsection\label{nt:inter}An \emph{interaction} is a family $A=(A_R)$ with $A_R\in\A_R$, indexed by the regions. We also write $A$ for the operator $\sum_RA_R$. For $a>0$ let
+\[
+\norm A_a=\sup_{x\in\Lambda}\sum_{R\ni x}\abs{A_R}e^{a\abs R},\qquad\Nn_a(A)=\sup_{x\in\Lambda}\sum_{R:\,x\in\overline R}\abs R\,\abs{A_R}e^{a\abs R} .
+\]
+The operator norm of $A$ is at most $n\norm A_a$. If $A_R=0$ for $\abs R\le\ell$, it is at most $ne^{-a\ell}\norm A_a$.
+
+\begin{lemma}\label{lem:NN}
+For $a>0$ and $0<\delta<\min(a,1)$ we have $\norm A_a\le\Nn_a(A)$ and $\Nn_{a-\delta}(A)\le C\delta^{-d-1}\norm A_a$.
+\end{lemma}
+
+\begin{proof}
+The first bound is clear. If $x\in\overline R$, there is $y\in R$ with $\dist(x,y)\le\kappa\abs R$. So
+\[
+\sum_{R:\,x\in\overline R}\abs R\abs{A_R}e^{(a-\delta)\abs R}\le\sum_{y}\ \sum_{R\ni y,\ \kappa\abs R\ge\dist(x,y)}\abs Re^{-\delta\abs R}\,\abs{A_R}e^{a\abs R}\le\norm A_a\,\frac1\delta\sum_ye^{-\delta\dist(x,y)/(2\kappa)},
+\]
+where we used $re^{-\delta r}\le\delta^{-1}e^{-\delta r/2}$. By \eqref{eq:growth} the sum over $y$ is at most $C\delta^{-d}$.
+\end{proof}
+
+\phantomsection\label{nt:b}The constant in \eqref{eq:eps} is
+\begin{equation}\label{eq:b}
+b=C_1(2+w\log2).
+\end{equation}
+We write $V$ as an interaction, where $V_R$ is the sum of the $V_X$ with $X^+=R$. If $x\in X^+$, then $X$ contains one of the at most $C_1$ points of $B(x,1)$. Since $\abs{V_X}\le2^{wC_1\abs X}\norm{V_X}$, it follows that
+\begin{equation}\label{eq:V2}
+\norm V_2\le C_1J\eps .
+\end{equation}
+
+\section{The dressed Hamiltonian}\label{sec:dress}
+
+We now remove the terms of $V$ that create violated checks from the vacuum.
+
+\begin{proposition}\label{prop:dress}
+If $\eps\le\eps_0$, there are a unitary operator $\mathcal U$, an interaction $D$ and a self-adjoint operator $E$ such that
+\phantomsection\label{nt:calU}\begin{equation}\label{eq:dressed}
+\mathcal U^*H\,\mathcal U=K+E+\text{\rm const},\qquad K=H_0+\sum_RD_R,
+\end{equation}
+\begin{enumerate}[label=(\roman*)]
+\item $D_R=D_R^*$ and $D_RP_R=P_RD_R=0$ for all $R$, $D_R=0$ for $\abs R>\ell$, and $\Nn_1(D)\le CJ\eps$;
+\item $\norm E\le CJ\eps\,ne^{-\ell}$;
+\item for a region $R_0$ and $X\in\A_{R_0}$ we have $\mathcal U^*X\,\mathcal U=\sum_RX_R$ with $X_R\in\A_R$, where $R$ runs over the regions that contain $R_0$, and $\sum_R\abs{X_R}e^{\abs R}\le2e^{2\abs{R_0}}\abs X$.
+\end{enumerate}
+\end{proposition}
+
+The rest of the section is the proof. It follows \cite[Section~3]{QDpaper}. There the system is infinite and the regions are arbitrarily large. Here all regions of the interactions have at most $\ell$ points, and the rest is collected in $E$.
+
+\subsection{Commutators}\label{sub:comm}
+\phantomsection\label{nt:comm}For interactions $A$ and $B$ let
+\[
+[A,B]_U=\sum_{R\cup T=U,\ R\cap T\ne\emptyset}[A_R,B_T]\in\A_U .
+\]
+The terms with $R\cap T=\emptyset$ vanish, so the operator of the interaction $[A,B]$ is the commutator. If $x\in R\cup T$, then $x\in R$ or $x\in T$. So for $0<\delta<a$
+\begin{equation}\label{eq:comm}
+\norm{[A,B]}_{a-\delta}\le2\sup_x\sum_{R\ni x}\abs{A_R}\abs Re^{(a-\delta)\abs R}\norm B_a+(A\leftrightarrow B)\le\frac4{\mathrm e\delta}\norm A_a\norm B_a ,
+\end{equation}
+because $re^{-\delta r}\le1/(\mathrm e\delta)$. Using this $j$ times with $\delta/j$ in place of $\delta$, and $j^j\le\mathrm e^jj!$, we get for $\ad_S=[S,\,\cdot\,]$
+\begin{equation}\label{eq:adk}
+\frac1{j!}\norm{\ad_S^jA}_{a-\delta}\le\Bigl(\frac{4\norm S_a}\delta\Bigr)^j\norm A_a .
+\end{equation}
+
+\subsection{One step}\label{sub:step}
+
+\begin{lemma}\label{lem:step}
+Let $D$ and $V$ be interactions with self-adjoint terms that vanish for $\abs R>\ell$. Let $D_RP_R=0$ for all $R$, let $\Nn_a(D)\le J/4$ and $\norm V_a\le\delta J/64$, where $0<\delta\le1$ and $2\delta<a$. Then there are an interaction $S$ with $S_R^*=-S_R$ and $\norm S_a\le8\norm V_a/J$, interactions $D'$ and $V'$ that have the same properties as $D$ and $V$ in the first two sentences, except for the bounds, and an operator $E'$ such that
+\[
+e^S(H_0+D+V)e^{-S}=H_0+D'+V'+E'+\text{\rm const},
+\]
+\[
+\begin{gathered}
+\Nn_{a-2\delta}(D'-D)\le C\delta^{-d-2}\norm V_a,\qquad\norm{V'}_{a-2\delta}\le C\delta^{-2}\norm V_a^2/J,\\
+\norm{E'}\le C\delta^{-2}\norm V_a\,ne^{-(a-2\delta)\ell} .
+\end{gathered}
+\]
+\end{lemma}
+
+\begin{proof}
+Regions $U$, $R$ and $T$ in this proof have at most $\ell$ points unless we say otherwise. \phantomsection\label{nt:vU}Let $v_U=(1-P_U)V_UP_U$. This is the part of $V_U$ that creates violated checks from the vacuum, and $\abs{v_U}\le2\abs{V_U}$. We look for $S=\sum_U(s_U-s_U^*)$ with
+\begin{equation}\label{eq:form}
+s_U\in\A_U,\qquad s_U=(1-P_U)s_UP_U ,
+\end{equation}
+such that the parts of $[S,H_0+D]+V$ that create violated checks from the vacuum vanish.
+
+\emph{The commutator with $H_0$.} \phantomsection\label{nt:NU}Let $N_U=\sum_{s\in U^\circ}J_sn_s$. The other terms of $H_0$ commute with $\A_U$, and $N_UP_U=0$. So $[s_U,H_0]=-N_Us_U$ and $[s_U^*,H_0]=s_U^*N_U$. By \cref{lem:empty}(d) an operator of the form \eqref{eq:form} satisfies $\Pi_0s_U=0$. On the range of $\Pi_\mu$ with $\mu\ne0$ the operator $N_U$ is the number $\sum_sJ_s\mu_s\ge J\abs\mu$, where $\abs\mu=\sum_s\mu_s$. So $N_U^{-1}t$ is defined for all $t$ of the form \eqref{eq:form}, it is again of this form, and $\abs{N_U^{-1}t}\le\abs t/J$. For $t$ of this form we also have
+\begin{equation}\label{eq:column}
+\abs t=\sum_{\mu\ne0}\norm{\Pi_\mu t},
+\end{equation}
+because $t=t\,\Pi_0$.
+
+\emph{The commutator with $D$.} Let $U=R\cup T$ and $R\cap T\ne\emptyset$. By \cref{lem:empty}(b) we have $P_U=P_RP_U=P_TP_U$, so $D_RP_U=P_UD_R=0$. In the same way $s_T^*P_U=s_T^*(1-P_T)P_U=0$. It follows that
+\[
+(1-P_U)[s_T-s_T^*,D_R]P_U=-D_Rs_TP_U,\qquad P_U[s_T-s_T^*,D_R]P_U=0 .
+\]
+
+\emph{The equation.} \phantomsection\label{nt:Theta}With $t_U=N_Us_U$ the creating parts of the terms of $[S,H_0+D]+V$ with $\abs U\le\ell$ vanish if and only if
+\begin{equation}\label{eq:t}
+t_U+(\Theta t)_U=v_U,\qquad(\Theta t)_U=\sum_{R\cup T=U,\ R\cap T\ne\emptyset}D_R\,(N_T^{-1}t_T)\,P_U .
+\end{equation}
+We show that $\norm{\Theta t}_a\le\frac12\norm t_a$. The reason is a cancellation that is shown in \cref{fig:see}. Fix $T$ and let $\Pi_\mu$ with $\mu\in\{0,1\}^{T^\circ}$ be the projections for $T$. We claim that
+\begin{equation}\label{eq:nosee}
+D_R\,\Pi_\mu t_TP_U=0\qquad\text{if $\mu_s=0$ for all $s\in\overline R^\circ\cap T^\circ$.}
+\end{equation}
+Let $X=(1-P_R)\Pi_\mu t_TP_U\in\A_U$. By \cref{lem:empty}(c) it is enough to show $X\psi_0=0$. If $s\in\overline R^\circ\setminus T^\circ$, then $n_s$ commutes with $\Pi_\mu t_T$. So $n_s\Pi_\mu t_T\psi_0=0$ for all $s\in\overline R^\circ$, and by \cref{lem:empty}(b) this vector is in the range of $P_R$. Hence $X=0$, and \eqref{eq:nosee} follows from $D_R=D_R(1-P_R)$.
+
+So for given $\mu$ only the $R$ with $\mu_s=1$ for some $s\in\overline R^\circ$ contribute. For fixed $s$ the sum of $\abs{D_R}e^{a\abs R}$ over the $R$ with $s\in\overline R^\circ$ is at most $\Nn_a(D)$. The operator $\Pi_\mu t_TP_U$ is a single block in $\A_U$, that is, it has the form $\Pi_{\mu'}\,\cdot\,\Pi_{\mu''}$ with two elements of $\{0,1\}^{U^\circ}$. So for fixed $T$ and $\mu$ the sum over $R$ is at most
+\[
+\abs\mu\,\Nn_a(D)\,\frac{\norm{\Pi_\mu t_T}}{J\abs\mu}\,e^{a\abs T}=\frac{\Nn_a(D)}J\norm{\Pi_\mu t_T}e^{a\abs T} .
+\]
+The number of violated checks cancels with the energy denominator. By \eqref{eq:column} the sum over $\mu$ and over $T\ni x$ is at most $\Nn_a(D)\norm t_a/J$. For the pairs with $x\in R$ we sum first over the $T$ that meet $R$, and get at most
+\[
+\sum_{R\ni x}\abs{D_R}e^{a\abs R}\abs R\frac{\norm t_a}J\le\frac{\Nn_a(D)}J\norm t_a .
+\]
+Together $\norm{\Theta t}_a\le2\Nn_a(D)\norm t_a/J\le\frac12\norm t_a$. So \eqref{eq:t} has a solution of the form \eqref{eq:form} with $\norm t_a\le2\norm v_a\le4\norm V_a$, and $\norm S_a\le2\norm t_a/J\le8\norm V_a/J$.
+
+\emph{The new interactions.} Let $X=V+[S,D]$, where $U$ can now have up to $2\ell$ points. By \eqref{eq:comm} $\norm X_{a-\delta}\le\norm V_a+\frac4{\mathrm e\delta}\cdot\frac{8\norm V_a}J\cdot\frac J4\le\frac4\delta\norm V_a$. For $\abs U\le\ell$ the term of $[S,H_0+D]+V$ is $X_U-t_U-t_U^*$. Its creating part $(1-P_U)\,\cdot\,P_U$ vanishes, and so does the adjoint of this part, because the operator is self-adjoint. By \cref{lem:empty}(a) there is a number $c_U$ with $P_UX_UP_U=c_UP_U$. Then the term is equal to $c_U+W_U$ with
+\[
+W_U=(1-P_U)(X_U-c_U)(1-P_U),\qquad\abs{W_U}\le8\abs{X_U} .
+\]
+Let $D'=D+W$ with $W=(W_U)_{\abs U\le\ell}$. Then $D'_RP_R=0$ for all $R$, and the bound for $\Nn_{a-2\delta}(W)$ follows from \cref{lem:NN}. For $\abs U>\ell$ the term of $[S,H_0+D]+V$ is $X_U$. We put $W'=(X_U)_{\abs U>\ell}$. Up to a constant $[S,H_0+D]=W+W'-V$, so
+\begin{equation}\label{eq:series}
+e^S(H_0+D+V)e^{-S}=H_0+D+W+W'+\sum_{j\ge1}\Bigl(\frac{\ad_S^j(W+W'-V)}{(j+1)!}+\frac{\ad_S^jV}{j!}\Bigr)+\text{const}.
+\end{equation}
+Let $V'$ be the part of the sum over $j$ with $\abs U\le\ell$, and let $E'$ be the sum of $W'$ and the part with $\abs U>\ell$. By assumption $4\norm S_a/\delta\le\frac12$. So by \eqref{eq:adk} the sum over $j$ has in $\norm\cdot_{a-2\delta}$ at most the norm
+\[
+2\cdot\frac{4\norm S_a}\delta\bigl(\norm{W+W'}_{a-\delta}+2\norm V_a\bigr)\le\frac{64\norm V_a}{\delta J}\cdot\frac{34}\delta\norm V_a .
+\]
+This is the bound for $V'$. Since $\norm V_a\le J$, the part of the sum with $\abs U>\ell$ and $W'$ together have at most the norm $C\delta^{-2}\norm V_a$ in $\norm\cdot_{a-2\delta}$. This gives the bound for $E'$.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\input{figs/see}
+\caption{The cancellation in \eqref{eq:t}. The operator $t_T$ creates violated checks (dots) from the vacuum in a region $T$. A term $D_R$ can act on the new state only if one of them is in $\overline R$. The sum over these $R$ is at most $\Nn_a(D)$ times the number of violated checks. The factor $N_T^{-1}$ is at most the inverse of $J$ times the same number.}
+\label{fig:see}
+\end{figure}
+
+\subsection{Iteration}\label{sub:iteration}
+\phantomsection\label{nt:an}The weights are $a_0=2$ and $a_{i+1}=a_i-2\delta_i$ with $\delta_i=2^{-i-2}$, so $a_i\downarrow1$. We start with $D_0=0$, with $V_0$ equal to the terms of $V$ with $\abs R\le\ell$, and with $E_0$ equal to the sum of the other terms. We apply \cref{lem:step} to $D_i$ and $V_i$ with $a_i$ and $\delta_i$. This gives $S_i$, $D_{i+1}$, $V_{i+1}$ and $E'_{i+1}$. Let $\lambda=2^{d+3}$. If $\eps_0$ is small, then by induction
+\begin{equation}\label{eq:iter}
+\norm{V_i}_{a_i}\le \lambda^{-i}\norm V_2,\qquad\Nn_{a_{i+1}}(D_{i+1}-D_i)\le C2^{(d+2)i}\lambda^{-i}\norm V_2=C2^{-i}\norm V_2,
+\end{equation}
+since $\norm{V_{i+1}}_{a_{i+1}}\le C4^i\lambda^{-2i}\norm V_2^2/J\le C\lambda\,(4/\lambda)^i\,(\norm V_2/J)\,\lambda^{-i-1}\norm V_2$ and $4\le\lambda$. In particular $\Nn_{a_i}(D_i)\le C\norm V_2\le J/4$ for all $i$, and $\norm{V_i}_{a_i}\le\delta_iJ/64$. Moreover
+\begin{equation}\label{eq:Si}
+4\norm{S_i}_{a_i}/\delta_i\le C4^{-i}\norm V_2/J .
+\end{equation}
+
+Since $\Lambda$ is finite, $D=\lim D_i$ and the unitary operator $\mathcal U^*=\lim e^{S_i}\cdots e^{S_1}e^{S_0}$ exist. We get \eqref{eq:dressed} with
+\[
+\norm E\le\norm{E_0}+\sum_i\norm{E'_{i+1}}\le ne^{-\ell}\Bigl(\norm V_2+C\sum_i4^i\lambda^{-i}\norm V_2\Bigr)\le CJ\eps\,ne^{-\ell} .
+\]
+This proves (i) and (ii).
+
+\phantomsection\label{nt:R0}For (iii) fix a region $R_0$. For $a>0$ and an operator $X$ let $\abs X_a$ be the infimum of $\sum_R\abs{X_R}e^{a\abs R}$ over the representations $X=\sum_RX_R$ with $X_R\in\A_R$ and regions $R\supset R_0$. For an interaction $A$ and such an $X$ we have $[A,X]=\sum_R\sum_{T\cap R\ne\emptyset}[A_T,X_R]$, and as in \eqref{eq:comm}
+\[
+\abs{[A,X]}_{a-\delta}\le\frac2{\mathrm e\delta}\norm A_a\abs X_a,\qquad\frac1{j!}\abs{\ad_A^jX}_{a-\delta}\le\Bigl(\frac{2\norm A_a}\delta\Bigr)^j\abs X_a .
+\]
+With \eqref{eq:Si} we get $\abs{e^{S_i}Xe^{-S_i}}_{a_{i+1}}\le(1+C4^{-i}\eps)\abs X_{a_i}$. For small $\eps_0$ the product of these factors is at most $2$. If $X\in\A_{R_0}$, then $\abs X_{a_0}\le e^{2\abs{R_0}}\abs X$. This proves (iii) and completes the proof of \cref{prop:dress}.\qed
+
+\section{Trajectories of the syndrome}\label{sec:traj}
+
+In this section $K=H_0+D$ is the Hamiltonian of \cref{prop:dress}. \phantomsection\label{nt:rho}Let $\rho=e^{-\beta K}/Z$ with $Z=\Tr e^{-\beta K}$.
+
+\subsection{Syndromes}\label{sub:syndromes}
+\phantomsection\label{nt:Pic}For $c\in\{0,1\}^{\Sc}$ let $\Pi_c$ be the projection on the states with $n_s=c_s$ for all $s$. So $\Pi_0$ is the projection on the code space. A Pauli operator $Q$ satisfies $Q\Pi_c=\Pi_{c+\partial Q}Q$. If $\Pi_c\ne0$, then $c=\partial Q$ for some $Q$, because both conditions say that $\sum_{s\in F}c_s$ is even for all sets $F$ of checks whose product is $1$. So the rank of $\Pi_c$ is $0$ or $2^k$. In the following a \emph{syndrome} is a $c$ with $\Pi_c\ne0$. \phantomsection\label{nt:dist}For two syndromes let
+\[
+\dist(c,c')=\min\{\abs Q:\ Q\text{ is a Pauli operator with }\partial Q=c+c'\}.
+\]
+This is a metric. If $X\in\A_R$ and $\Pi_{c'}X\Pi_c\ne0$, then $\dist(c,c')\le\abs R$, because $X$ is a combination of Pauli operators that act on $R$.
+
+\subsection{The form bound}\label{sub:form}
+\phantomsection\label{nt:N}Let $N(c)=\sum_sJ_sc_s\ge J\abs c$. This is the value of $H_0$ on the range of $\Pi_c$. Let
+\begin{equation}\label{eq:M}
+M_{c'c}=\sum_Re^{\abs R}\norm{\Pi_{c'}D_R\Pi_c} .
+\end{equation}
+This is a symmetric matrix with entries $\ge0$, since $D_R$ is self-adjoint.
+
+\begin{lemma}\label{lem:form}
+There is a constant $C$ such that $\sum_{c,c'}f(c')M_{c'c}f(c)\le C\eps\sum_cN(c)f(c)^2$ for all real functions $f$. In particular $M_{c'c}=0$ if $c=0$ or $c'=0$, and $K\ge(1-C\eps)H_0$.
+\end{lemma}
+
+\begin{proof}
+If $D_R\Pi_c\ne0$, then $\Pi_c$ is not below $P_R$, and by \cref{lem:empty}(b) there is $s\in\overline R^\circ$ with $c_s=1$. The projections $\Pi_{c'}$ with $\Pi_{c'}D_R\Pi_c\ne0$ differ only on $R^\circ$, so $\sum_{c'}\norm{\Pi_{c'}D_R\Pi_c}\le\abs{D_R}$. Therefore
+\[
+\sum_{c'}M_{c'c}\le\sum_{s:\,c_s=1}\ \sum_{R:\,s\in\overline R^\circ}\abs{D_R}e^{\abs R}\le\abs c\,\Nn_1(D)\le CJ\eps\abs c\le C\eps N(c) .
+\]
+Since $M$ is symmetric and $2f(c')f(c)\le f(c')^2+f(c)^2$, the first claim follows. For a vector $\psi$ let $f(c)=\norm{\Pi_c\psi}$. Then $\langle\psi,D\psi\rangle\ge-\sum_{c,c'}f(c')M_{c'c}f(c)\ge-C\eps\langle\psi,H_0\psi\rangle$.
+\end{proof}
+
+So $\Pi_0$ commutes with $K$ and $K\Pi_0=0$. In particular $Z\ge2^k$.
+
+\subsection{Two kinds of trajectories}\label{sub:twokinds}
+\phantomsection\label{nt:traj}A \emph{trajectory} consists of times $0<t_1<\dots<t_j<\beta$, regions $R_1,\dots,R_j$ and syndromes $c_0,c_1,\dots,c_j=c_0$. We write $c(t)=c_i$ for $t_i<t<t_{i+1}$, with $t_0=0$ and $t_{j+1}=\beta$. The Dyson expansion of $e^{-\beta(H_0+D)}$ in powers of $D$ gives
+\begin{equation}\label{eq:dyson}
+\Tr(\Pi_ce^{-\beta K})\le2^k\sum_{\text{trajectories},\ c_0=c}\ e^{-\int_0^\beta N(c(t))\,dt}\prod_{i=1}^j\norm{\Pi_{c_i}D_{R_i}\Pi_{c_{i-1}}} .
+\end{equation}
+Here the sum includes the integral over the times, and we used that the trace of an operator $\Pi_cX\Pi_c$ is at most $2^k\norm X$. A trajectory with weight different from $0$ is either at the vacuum for all times or never.
+
+\begin{proposition}\label{prop:traj}
+Let $x\le1$ in \eqref{eq:x}, with a large enough constant $C$ there. Let $u>0$ and $m\ge1$. \phantomsection\label{nt:uB}Let $B$ be a set of syndromes with $0\notin B$ and with the following property. If $c\in B$ and $c'$ is a syndrome with $\abs{c'}<m$, then $\dist(c,c')\ge u$. Then
+\[
+\sum_{c\in B}\Tr(\Pi_c\rho)\le x^m+x\,e^{-u} .
+\]
+\end{proposition}
+
+\begin{proof}
+By \eqref{eq:dyson} and $Z\ge2^k$ the left side is at most the total weight $w_1+w_2$ of two classes of trajectories with $c_0\in B$ that are never at the vacuum, see \cref{fig:traj}. In the first class $\abs{c(t)}\ge m$ for all $t$. In the second class there is a time $t$ with $\abs{c(t)}<m$. Then $u\le\dist(c_0,c(t))\le\sum_i\abs{R_i}$.
+
+The numbers $\sum_R\norm{\Pi_{c'}D_R\Pi_c}\le M_{c'c}$ are the entries of a matrix $M^0$. By the Dyson expansion for matrices $w_1$ is at most the trace of $\exp(-\beta(N-M^0))$, where the matrices are restricted to the syndromes with $\abs c\ge m$. By \cref{lem:form} the restriction of $N-M^0$ is bounded below by the restriction of $(1-C\eps)N$. By the minimax principle the eigenvalues are ordered in the same way. So
+\[
+w_1\le\sum_{\abs c\ge m}e^{-\beta(1-C\eps)N(c)}\le\sum_{j\ge m}\binom{\abs\Sc}j\Bigl(\frac x{2\abs\Sc}\Bigr)^j\le\sum_{j\ge m}\frac{(x/2)^j}{j!}\le x^m .
+\]
+In the second class $1\le e^{-u}\prod_ie^{\abs{R_i}}$. So $w_2$ is at most $e^{-u}$ times the trace of $\exp(-\beta(N-M))$, where the matrices are restricted to the syndromes $c\ne0$. The last estimate with $m=1$ bounds this trace by $x$.
+\end{proof}
+
+The same computation gives $Z\le2^k(1+x)\le2^{k+1}$.
+
+\begin{figure}[t]
+\centering
+\input{figs/traj}
+\caption{Two trajectories that start at a syndrome of $B$, with the number of violated checks as a function of the imaginary time. The first one (solid) has at least $m$ violated checks at all times. The second one (dashed) has fewer than $m$ at some time, so it contains steps of total size at least $u$. Both kinds have a small total weight. Therefore the excursions of the noise need not be analysed one by one.}
+\label{fig:traj}
+\end{figure}
+
+\section{Corrected logical operators}\label{sec:memory}
+
+\phantomsection\label{nt:q}In this section $q\ge1$ and $1\le m\le\Delta_{3q}$. The perturbation plays no role here.
+
+\subsection{Corrections}\label{sub:corrections}
+\phantomsection\label{nt:A}Let $A$ be the set of the syndromes $c$ for which there are syndromes $0=c_0,c_1,\dots,c_j=c$ with $\abs{c_i}<m$ and $\dist(c_{i-1},c_i)\le3q$ for all $i$. \phantomsection\label{nt:theta}For a syndrome $c$ let $\theta(c)=1$ if there is $c'\in A$ with $\dist(c,c')\le q$, and $\theta(c)=0$ otherwise, see \cref{fig:setA}.
+
+\begin{lemma}\label{lem:correction}
+For every syndrome $c$ with $\theta(c)=1$ there is a Pauli operator $E_c$ with $\partial E_c=c$ such that the following holds.
+\begin{enumerate}[label=(\alph*)]
+\item If $\theta(c)=\theta(c')=1$ and $Q$ is a Pauli operator with $\abs Q\le q$ and $\partial Q=c+c'$, then $E_{c'}QE_c$ is trivial.
+\item $E_0$ is trivial.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\phantomsection\label{nt:Ec}Let $c\in A$, and take a sequence $c_0,\dots,c_j$ as in the definition of $A$. Choose Pauli operators $Q_i$ with $\partial Q_i=c_{i-1}+c_i$ and $\abs{Q_i}\le3q$, and let $E=Q_j\cdots Q_1$. If $E'$ is obtained in the same way from another sequence with the end $c$, then the steps that lead to $E$, followed by those for $E'$ in the opposite order, satisfy the conditions in \cref{def:barrier} for $\Delta_{3q}$. So $E'E$ is trivial. We choose one of these operators as $E_c$. If $\theta(c)=1$ and $c\notin A$, we choose $c_*\in A$ and $Q_*$ with $\partial Q_*=c+c_*$ and $\abs{Q_*}\le q$, and let $E_c=Q_*E_{c_*}$. If $c\in A$, we put $c_*=c$ and $Q_*=1$.
+
+Let $c$, $c'$ and $Q$ be as in (a), with $c_*$, $Q_*$ for $c$ and $c'_*$, $Q'_*$ for $c'$. The operator $Q'=Q'_*QQ_*$ has $\abs{Q'}\le3q$ and $\partial Q'=c_*+c'_*$. So $Q'E_{c_*}$ is one of the operators that can be chosen for $c'_*$, and $E_{c'_*}Q'E_{c_*}$ is trivial. Up to a phase and the order of the factors this is $E_{c'}QE_c$. Two Pauli operators commute up to a sign, so the order does not matter. This is (a). For (b) take the sequence that consists of $c_0=0$ only.
+\end{proof}
+
+\subsection{The operators}\label{sub:operators}
+\phantomsection\label{nt:Obar}Let $O$ be a self-adjoint Pauli operator with $\partial O=0$. For a syndrome $c$ with $\theta(c)=1$ let $\chi_O(c)=1$ if $E_c$ commutes with $O$ and $\chi_O(c)=-1$ if it anticommutes with $O$. For $\theta(c)=0$ let $\chi_O(c)=0$. We define
+\begin{equation}\label{eq:Obar}
+\widehat O=O\sum_c\chi_O(c)\Pi_c .
+\end{equation}
+Since $O$ commutes with $\Pi_c$, we have $\widehat O=\widehat O^*$ and $\norm{\widehat O}\le1$. Moreover
+\begin{equation}\label{eq:algebra}
+\widehat O_1\widehat O_2=\widehat{O_1O_2}\quad\text{up to the phase in $O_1O_2$},\qquad\widehat O\Pi_0=O\Pi_0 .
+\end{equation}
+Here $\widehat1=\sum_c\theta(c)\Pi_c$ is a projection. If $O$ is trivial, then $O=\pm g$ with $g\in\G$. The eigenvalue of $g$ on the range of $\Pi_c$ is $1$ if $E_c$ commutes with $g$ and $-1$ otherwise, since $\partial E_c=c$. For $\theta(c)=1$ this is $\chi_g(c)$, and therefore $\widehat O=\pm\widehat1$. So on the range of $\widehat1$ the operators $\widehat O$ measure what $O$ measures after the correction $E_c$ has been applied.
+
+\phantomsection\label{nt:Br}For an integer $r\ge0$ let $B_r$ be the set of the syndromes $c$ for which there is a syndrome $c'$ with $\dist(c,c')\le r$ and $\theta(c')\ne\theta(c)$. Let $\Pi_{B_r}=\sum_{c\in B_r}\Pi_c$.
+
+\begin{lemma}\label{lem:boundary}
+\begin{enumerate}[label=(\alph*)]
+\item Let $r\le q$ and let $X$ be a linear combination of Pauli operators $Q$ with $\abs Q\le r$. Then $[X,\widehat O]=\Pi_{B_r}[X,\widehat O]\Pi_{B_r}$ and $X\Pi_{B_r}=\Pi_{B_{2r}}X\Pi_{B_r}$.
+\item If $r<q$, $c\in B_r$ and $\abs{c'}<m$, then $\dist(c,c')>q-r$. Also $0\notin B_r$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Let $X=Q$ and let $c'=c+\partial Q$. Let $\sigma=\pm1$ with $OQ=\sigma QO$. Then
+\begin{equation}\label{eq:QO}
+[Q,\widehat O]\Pi_c=\bigl(\chi_O(c)-\sigma\chi_O(c')\bigr)QO\Pi_c .
+\end{equation}
+If $\theta(c)=\theta(c')=0$, this vanishes. If $\theta(c)=\theta(c')=1$, then $E_{c'}QE_c$ is trivial by \cref{lem:correction}(a), so it commutes with $O$. Hence $\chi_O(c')\sigma\chi_O(c)=1$, and \eqref{eq:QO} vanishes. In the remaining case $c$ and $c'$ are in $B_r$. This proves the first claim. If $c\in B_r$ and $c''=c+\partial Q$, there is $c'$ with $\dist(c,c')\le r$ and $\theta(c')\ne\theta(c)$. Then $\theta(c'')$ is different from $\theta(c)$ or from $\theta(c')$, and the distances of $c''$ to $c$ and to $c'$ are at most $r$ and $2r$. So $c''\in B_{2r}$.
+
+(b) Let $\dist(c,c'')\le r$ and $\theta(c'')\ne\theta(c)$, and suppose that $\abs{c'}<m$ and $\dist(c,c')\le q-r$. Then $\dist(c'',c')\le q$. One of $\theta(c)$ and $\theta(c'')$ is $1$. So there is $c_*\in A$ within distance $q$ of $c$ or of $c''$, and $\dist(c_*,c')\le2q$. As $\abs{c'}<m$, it follows that $c'\in A$. But then $\theta(c)=\theta(c'')=1$, a contradiction. For the last claim take $c'=0$. It satisfies $\abs{c'}=0<m$, and $\dist(0,0)=0$.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\input{figs/setA}
+\caption{The space of all syndromes. The set $A$ consists of the syndromes that can be reached from the vacuum by steps of size $3q$ with fewer than $m$ violated checks. On its $q$-neighbourhood ($\theta=1$) the correction is unique up to trivial operators. A syndrome $c$ in the boundary layer $B_r$ has a distance larger than $q-r$ from every syndrome with fewer than $m$ violated checks (white dots). Outside of $\theta=1$ there are other such syndromes, for example those near a nontrivial logical operator.}
+\label{fig:setA}
+\end{figure}
+
+\subsection{The probability of the boundary}\label{sub:boundary}
+From \cref{prop:traj} with $u=q-r$, \cref{lem:boundary}(b) and $x\le1$ we get for $r<q$
+\begin{equation}\label{eq:PB}
+\Tr(\Pi_{B_r}\rho)\le x^m+e^{-(q-r)} .
+\end{equation}
+This is the only property of the thermal state that we use.
+
+\section{Dynamics}\label{sec:dynamics}
+
+In this section we prove \cref{thm:main}. We can assume that $q\ge8$ and $C\eta\le1$, because otherwise the right side of \eqref{eq:main} is larger than the trivial bound. Indeed the arguments below give $\abs{f'(t)}\le C\nu$ in any case. We work in the dressed frame, that is, we replace every operator $X$ by $\mathcal U^*X\,\mathcal U$ with the unitary operator $\mathcal U$ of \cref{prop:dress}. So $H$ becomes $K+E$ up to a constant, which we drop, and the terms of the evolution become $\mathcal U^*h_j\,\mathcal U$ and $\mathcal U^*L_j\,\mathcal U$. We denote them again by $h_j$ and $L_j$. Since $x\le1$ we have $\beta J\ge\log2$, and so
+\begin{equation}\label{eq:E}
+\beta\norm E\le C\eta,\qquad\norm E/J\le C\eta .
+\end{equation}
+
+\subsection{The low energy space}\label{sub:low}
+By \cref{lem:form} $K\Pi_0=0$ and $K\ge(1-C\eps)J\ge\frac34J$ on the complement of the code space. By \eqref{eq:E} we can assume $\norm E\le J/8$. So $K+E$ has $2^k$ eigenvalues in $[-\norm E,\norm E]$, the others are at least $\frac58J$, and $\widetilde P$ is the spectral projection for the first group. By the Davis--Kahan theorem \cite{DK} $\norm{\widetilde P-\Pi_0}\le2\norm E/J$. \phantomsection\label{nt:W}Let $W_0:(\C^2)^{\otimes k}\to\operatorname{ran}\Pi_0$ be an isometry that maps the Pauli operators on $k$ qubits to the logical operators. So for every self-adjoint Pauli operator $\pi$ on $k$ qubits there is a self-adjoint Pauli operator $O_\pi$ with $\partial O_\pi=0$ and $W_0\pi W_0^*=O_\pi\Pi_0$. Let $W$ be the isometry in the polar decomposition of $\widetilde PW_0$. Then
+\begin{equation}\label{eq:W}
+\norm{W-W_0}\le C\eta .
+\end{equation}
+
+\phantomsection\label{nt:rhot}Let $\widetilde\rho=e^{-\beta(K+E)}/\widetilde Z$ be the Gibbs state of $H$. The derivative of $e^{-\beta(K+sE)}$ with respect to $s$ has at most the trace norm $\beta\norm E\Tr e^{-\beta(K+sE)}$, and $\Tr e^{-\beta(K+sE)}\le e^{s\beta\norm E}Z$. It follows that
+\begin{equation}\label{eq:rhodiff}
+\norm{\widetilde\rho-\rho}_1\le C\eta,\qquad\widetilde Z\le e^{\beta\norm E}Z\le C2^k .
+\end{equation}
+Since $\widetilde P$ is a spectral projection of $K+E$, we also have $\widetilde P\le e^{\beta\norm E}e^{-\beta(K+E)}\le C2^k\widetilde\rho$.
+
+\subsection{Encoding and recovery}\label{sub:recovery}
+By \eqref{eq:algebra} the operators $\widehat O_\pi$ form a representation of the Pauli group on $k$ qubits on the range of $\widehat1$. So this range is a tensor product of $(\C^2)^{\otimes k}$ and another space, such that $\widehat O_\pi=\pi\otimes1$. The channel $\mathcal R$ measures $\widehat1$. If the result is $1$, its output is the first tensor factor, and otherwise the output is an arbitrary fixed state. In the original frame $\mathcal R$ is composed with the conjugation by $\mathcal U$. So $W$ and $\mathcal R$ depend on $H$, and on $q$ and $m$, but not on the evolution.
+
+The projection on the maximally entangled state of $2k$ qubits is $4^{-k}\sum_\pi\pi\otimes\pi^T$, where $\pi$ runs over the tensor products of the matrices $1$, $\sigma^x$, $\sigma^y$, $\sigma^z$. \phantomsection\label{nt:fpi}The part of the output for the result $1$ alone gives the bound
+\begin{equation}\label{eq:F}
+F(t)\ge4^{-k}\sum_\pi f_\pi(t),\qquad f_\pi(t)=2^{-k}\Tr\bigl(e^{t\Lc}(\widehat O_\pi)\,W\pi W^*\bigr) .
+\end{equation}
+At time $0$ we have $2^{-k}\Tr(\widehat O_\pi W_0\pi W_0^*)=2^{-k}\Tr(\widehat O_\pi O_\pi\Pi_0)=1$ by \eqref{eq:algebra}, and with \eqref{eq:W}
+\begin{equation}\label{eq:f0}
+f_\pi(0)\ge1-C\eta .
+\end{equation}
+
+\subsection{The rate}\label{sub:rate}
+The evolution $e^{t\Lc^*}$ of states is given by $\Tr(e^{t\Lc}(X)Y)=\Tr(Xe^{t\Lc^*}(Y))$. \phantomsection\label{nt:sigma}We write $W\pi W^*=Y_+-Y_-$ with $Y_\pm\ge0$ and $Y_++Y_-=\widetilde P$, and let $\sigma_\pm=2^{-k}e^{t\Lc^*}(Y_\pm)$. The evolution of states preserves positivity and the trace, and it leaves $\widetilde\rho$ invariant by \eqref{eq:inv}. So
+\begin{equation}\label{eq:sigma}
+0\le\sigma_\pm\le2^{-k}e^{t\Lc^*}(\widetilde P)\le C\widetilde\rho,\qquad\Tr\sigma_\pm\le1 .
+\end{equation}
+The factor $2^{-k}$ is compensated since $\widetilde Z$ is of order $2^k$. Now
+\[
+f_\pi'(t)=\Tr\bigl(\Lc(\widehat O_\pi)(\sigma_+-\sigma_-)\bigr),
+\]
+and with $\widehat O=\widehat O_\pi$
+\begin{equation}\label{eq:LO}
+\Lc(\widehat O)=\sum_ji[h_j,\widehat O]+\frac12\sum_j\bigl(L_j^*[\widehat O,L_j]+[L_j^*,\widehat O]L_j\bigr) .
+\end{equation}
+
+\phantomsection\label{nt:cut}Let $r=\lfloor q/4\rfloor$. We replace $h_j$ and $L_j$ in \eqref{eq:LO} by operators $h'_j$ and $L'_j$ that are linear combinations of Pauli operators $Q$ with $\abs Q\le r$. Let $Y$ be one of the original terms, before the change of the frame. Let $r_1=\lfloor r/(2b+2)\rfloor$. If $r_1\ge1$ let $Y'$ be the operator for $r_1$ in the definition of $\tau$, and let $X$ be the connected set on which it acts. Then $Y'\in\A_{X^+}$ and $\abs{Y'}\le2^{wC_1r_1}\norm{Y'}$. By \cref{prop:dress}(iii) and \eqref{eq:b} we have $\mathcal U^*Y'\,\mathcal U=\sum_RX_R$ with
+\[
+\sum_{\abs R>r}\norm{X_R}\le e^{-r}\sum_R\abs{X_R}e^{\abs R}\le2e^{-r}e^{2C_1r_1}2^{wC_1r_1}\norm{Y'}\le4e^{br_1-r}\norm Y\le4e^{-r/2}\norm Y .
+\]
+The sum of the $X_R$ with $\abs R\le r$ is the operator that we use. It differs from $\mathcal U^*Y\,\mathcal U$ in norm by at most $(\tau(r_1)+4e^{-r/2})\norm Y$. If $r_1=0$ we use the operator $0$. In both cases the norm of the difference is at most $\tau'\norm Y$ with $\tau'=C(\tau(cq)+e^{-cq})$, and the norm of the new operator is at most $C\norm Y$. We can assume that $\tau\le1$. By \eqref{eq:sigma} the replacement changes $f'_\pi(t)$ by at most $C\nu\tau'$.
+
+For the new terms we use \cref{lem:boundary}(a). It gives
+\[
+\abs{\Tr([h'_j,\widehat O]\sigma_\pm)}=\abs{\Tr([h'_j,\widehat O]\,\Pi_{B_r}\sigma_\pm\Pi_{B_r})}\le C\norm{h_j}\Tr(\Pi_{B_r}\sigma_\pm) .
+\]
+Also $L'^*_j[\widehat O,L'_j]=\Pi_{B_{2r}}L'^*_j[\widehat O,L'_j]\Pi_{B_{2r}}$, because $B_r\subset B_{2r}$. The same is true for the adjoint of this operator. So
+\[
+\abs{\Tr(L'^*_j[\widehat O,L'_j]\sigma_\pm)}\le C\norm{L_j}^2\Tr(\Pi_{B_{2r}}\sigma_\pm) .
+\]
+By \eqref{eq:sigma}, \eqref{eq:rhodiff} and \eqref{eq:PB}, and because $2r\le q/2$,
+\[
+\Tr(\Pi_{B_{2r}}\sigma_\pm)\le C\Tr(\Pi_{B_{2r}}\widetilde\rho)\le C\Tr(\Pi_{B_{2r}}\rho)+C\eta\le C(x^m+e^{-q/2}+\eta) .
+\]
+Together $\abs{f'_\pi(t)}\le C\nu(x^m+e^{-cq}+\tau(cq)+\eta)$ for all $t\ge0$ and all $\pi$. With \eqref{eq:F} and \eqref{eq:f0} this proves \cref{thm:main}.\qed
+
+\begin{remark}\label{rem:states}
+The proof shows more than the statement. It is enough that the state $\widetilde\rho$ is invariant up to small errors, and the evolution can depend on time as long as \eqref{eq:inv} holds at every time. The initial state can be any state $\sigma$ with $\sigma\le C\widetilde\rho$ that has definite values of the operators $\widehat O$, for example a thermal state restricted to one logical state.
+\end{remark}
+
+\section{The cubic code}\label{sec:cubic}
+
+In this section we prove \cref{thm:cubic}. Large steps make a new estimate of the barrier necessary. We follow the renormalization argument of \cite{BH1}. The input of this argument is that charges cannot be moved by strings. We derive it from a formula for the charge of a cluster, which gives good constants and a short proof.
+
+\subsection{Definition and local order}\label{sub:cubicdef}
+\phantomsection\label{nt:fg}Let $f=1+x+y+z$ and $g=1+xy+yz+zx$ in the ring $\F_2[x^{\pm1},y^{\pm1},z^{\pm1}]$. A monomial $x^ay^bz^c$ stands for the point $(a,b,c)$ of the lattice. The \emph{support} of a polynomial is the set of its monomials with nonzero coefficient, and $\bar p$ is the polynomial that is obtained from $p$ by $x\mapsto x^{-1}$, $y\mapsto y^{-1}$, $z\mapsto z^{-1}$. \phantomsection\label{nt:Xpq}There are two qubits at each point. Let $X(p,q)$ be the product of the operators $\sigma^x$ on the first qubits of the support of $p$ and on the second qubits of the support of $q$, and let $Z(p,q)$ be the same product with $\sigma^z$. The checks of the cubic code are $X(vf,vg)$ and $Z(v\bar g,v\bar f)$ for all monomials $v$. \phantomsection\label{nt:L}The same definition is used on the torus $(\Z/L\Z)^3$, where the exponents are taken modulo $L$. Here $L\ge3$. The support of every check is contained in an elementary cube, see \cref{fig:cube}.
+
+The operators $X(p,q)$ and $Z(p',q')$ commute if and only if the constant term of $p\bar p'+q\bar q'$ is $0$. So the checks commute, and the $Z$-check at $v$ is violated by $X(p,q)$ if and only if $v$ is in the support of
+\begin{equation}\label{eq:synd}
+pg+qf .
+\end{equation}
+For $Z(p,q)$ and the $X$-checks the polynomial is $p\bar f+q\bar g$. This case follows from the first one by the reflection $v\mapsto\bar v$ if $p$ and $q$ are exchanged. Each qubit is in $w=8$ checks. We call two qubits adjacent if their points belong to a common elementary cube. This graph satisfies \eqref{eq:growth} with $d=3$. The product of all $X$-checks on the torus is $1$, because every qubit is in four of them, and the same is true for the $Z$-checks. There are $2L^3$ checks and $2L^3$ qubits, so $k\ge2$. An element of $\G$ is a product of $\sigma^x$ times a product of $\sigma^z$ with sign $+$, so $-1\notin\G$.
+
+A \emph{box} of side $N$ is a product of three intervals of $N$ consecutive integers, or its image in the torus if $N\le L$. We use the distance $\max_i\abs{u_i-v_i}$, on the torus the corresponding quotient distance, and the diameters of sets with respect to it.
+
+\begin{lemma}\label{lem:cubicLO}
+Let $Q$ be a Pauli operator with $\partial Q=0$ whose support is contained in a box of side $N\le L-2$. Then $Q$ is, up to a phase, a product of checks that are contained in the box. So the cubic code has local order up to size $L-2$ with $\kappa=1$.
+\end{lemma}
+
+\begin{proof}
+We lift the box to $\Z^3$. The checks that contain a point of the box are contained in a box of side $N+2\le L$. So their lifts are unique, and the lift of $Q$ commutes with all checks on $\Z^3$. It is enough to consider $Q=X(p,q)$. Then $pg=qf$ by \eqref{eq:synd}. The polynomial $f$ is irreducible, and it does not divide $g$, because $g=1+y+z+y^2+z^2+yz\ne0$ for $x=1+y+z$. So $p=af$ and $q=ag$ for some $a$. The largest exponent of $x$ in $af$ is larger by one than in $a$, and the smallest exponents of $x$ in $af$ and $a$ are equal. The same is true for $y$ and $z$. So $X(vf,vg)$ is contained in the box for each $v$ in the support of $a$, and $Q$ is the product of these checks. A connected set $R$ with $\abs R\le L-2$ is contained in a box of side $\abs R$, and all points of the box have a distance less than $\abs R$ from $R$.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\input{figs/cube}
+\caption{The two checks of the cubic code at one elementary cube. At each vertex the first letter belongs to the first qubit and the second letter to the second qubit.}
+\label{fig:cube}
+\end{figure}
+
+\subsection{The charge of a cluster}\label{sub:charge}
+\phantomsection\label{nt:phi}Let $\F_4=\{0,1,\omega,\omega^2\}$ be the field with four elements, so $\omega^2+\omega+1=0$. Let $\varphi$ be the ring homomorphism from $\F_2[x^{\pm1},y^{\pm1},z^{\pm1}]$ to the field of rational functions $\F_4(t)$ with
+\begin{equation}\label{eq:phi}
+\varphi(x)=1+t,\qquad\varphi(y)=1+\omega t,\qquad\varphi(z)=1+\omega^2t .
+\end{equation}
+The formula is the parametrization of the zeros of $f$ and $g$ in \cite[Example~7]{Haah2}. We have $\varphi(f)=(1+\omega+\omega^2)t=0$, and $\varphi(g)=0$ by a similar computation.
+
+\phantomsection\label{nt:cluster}A \emph{cluster} is a set $S$ of violated checks. Its diameter and the distance to other sets are defined by the set of all vertices of the elementary cubes that contain these checks. Let $L\ge100$ and let $S$ be a cluster whose diameter is less than $L/3$. Then $S$ is contained in a box of the same size. We lift it to $\Z^3$ and let $s_Z$ and $s_X$ be the polynomials whose supports are the positions of its $Z$-checks and $X$-checks. We say that $S$ is \emph{neutral} if $\varphi(s_Z)=0$ and $\varphi(\bar s_X)=0$. Otherwise it is \emph{charged}. Another lift multiplies $s_Z$ and $s_X$ by monomials, so the definition does not depend on it.
+
+\begin{lemma}\label{lem:charge}
+\begin{enumerate}[label=(\alph*)]
+\item If the support of $Q$ is contained in a box of side at most $L/4$, then the cluster $\partial Q$ is neutral. If $\partial Q$ is the sum of two clusters, then either both are neutral or both are charged.
+\item If $S$ is a neutral cluster with diameter $\rho\le L/16$, there is a Pauli operator \phantomsection\label{nt:OS}$O_S$ with $\partial O_S=S$ such that all points of its support have a distance at most $3\rho$ from all vertices of the cubes of $S$.
+\item Suppose that two clusters $S_1$ and $S_2$ have diameters at most $\rho$ and that their sum is $\partial Q$ for an operator $Q$ as in \emph{(a)}. If they are charged, then $\dist(S_1,S_2)<4\rho$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+By the symmetry it is enough to consider operators $X(p,q)$ and violated $Z$-checks. Part (a) holds because $\varphi$ is a homomorphism that vanishes at \eqref{eq:synd}.
+
+(b) We can assume that the exponents of $s=s_Z$ are in $[0,\rho-1]$. The polynomial $f$ is linear in $x$. Division by $f$ gives $s=fq_1+s'$, where $s'=s(1+y+z,y,z)$ depends only on $y$ and $z$. The total degree of $s'$ is at most $3(\rho-1)$, and that of $q_1$ is smaller. \phantomsection\label{nt:Gpol}Let
+\[
+G=g+f(y+z)=1+y+z+y^2+z^2+yz=(1+\omega y+\omega^2z)(1+\omega^2y+\omega z).
+\]
+Since $\varphi(s)=0$, we have $s'(1+\omega t,1+\omega^2t)=0$. So $s'$ vanishes on the line $1+\omega^2y+\omega z=0$ and is divisible by this linear polynomial over $\F_4$. The coefficients of $s'$ are in $\F_2$, so $s'$ is also divisible by the conjugate polynomial $1+\omega y+\omega^2z$. Hence $s'=Gh$, where $h$ has coefficients in $\F_2$, and
+\[
+s=f\bigl(q_1+(y+z)h\bigr)+gh .
+\]
+So $O_S=X(p,q)$ with $p=h$ and $q=q_1+(y+z)h$ creates $S$. The exponents of $p$ and $q$ are between $0$ and $3(\rho-1)$, and the vertices of the cubes have coordinates between $-1$ and $\rho$.
+
+(c) Let the positions of the $Z$-checks in $S_i$ have the polynomial $v_is_i$, where $v_i$ is a monomial and the exponents of $s_i$ are in $[0,\rho-1]$. By (a) $\varphi(v_1s_1)=\varphi(v_2s_2)$. Suppose that this is not $0$. Let $v_2/v_1=x^ay^bz^c$. Then
+\[
+(1+t)^a(1+\omega t)^b(1+\omega^2t)^c=\frac{\varphi(s_1)}{\varphi(s_2)} .
+\]
+The three linear factors are pairwise coprime. The degrees of $\varphi(s_1)$ and $\varphi(s_2)$ are at most $3(\rho-1)$. So the positive numbers among $a,b,c$ have at most the sum $3(\rho-1)$, and the absolute values of the negative ones too. Hence $\max(\abs a,\abs b,\abs c)\le3(\rho-1)$, and $\dist(S_1,S_2)\le3(\rho-1)+\rho$.
+\end{proof}
+
+So a charged cluster of diameter $\rho$ cannot be moved over a distance larger than about $3\rho$ by an operator in a box, whatever the shape of the operator is. This is the no-strings rule of \cite{Haah,BH1}. The bound for $\max(\abs a,\abs b,\abs c)$ is sharp for small $\rho$, see \cref{sub:algebra}. An operator that violates only the checks of $S_1$ and $S_2$ is called a string segment in \cite{BH1}.
+
+\subsection{The barrier for large steps}\label{sub:levels}
+
+\begin{proposition}\label{prop:barrier}
+Let $r\ge1$ and $100(r+2)\le L$. Then the energy barrier of the cubic code satisfies
+\[
+\Delta_r\ge\tfrac12\bigl(\log_{10}\tfrac L{r+2}-1\bigr).
+\]
+\end{proposition}
+
+\begin{proof}
+\phantomsection\label{nt:history}We consider Pauli operators $Q_1,\dots,Q_T$ with $\abs{Q_i}\le r$ and $\partial(Q_T\cdots Q_1)=0$. We call the syndromes $S(i)=\partial(Q_i\cdots Q_1)$, $0\le i\le T$, the \emph{history}. So $S(0)=S(T)=\emptyset$, where we regard syndromes as sets of checks. Let $P\ge0$ be an integer with $100(r+2)10^{P-1}\le L$. We prove the following.
+\begin{equation}\label{eq:conn}
+\text{If the sets $\supp Q_i$ are connected and $\abs{S(i)}\le P$ for all $i$, then $Q_T\cdots Q_1$ is trivial.}
+\end{equation}
+
+This is enough. Let $Q_i$ be arbitrary with $\abs{Q_i}\le r$ and $\abs{S(i)}<m$ for all $i$. We replace each step $Q_i$ by the restrictions of $Q_i$ to the connected components of its support, one after the other. The support of a check meets at most one component. So a check that is violated at an intermediate time is violated in $S(i-1)$ or in $S(i)$, and there are at most $2(m-1)$ of them. By \eqref{eq:conn} the product is trivial if $2(m-1)\le P$. We take $P=\lfloor\log_{10}(L/(r+2))\rfloor-1$ and $m=\lfloor P/2\rfloor+1\ge(P+1)/2$. This gives the proposition.
+
+\emph{Levels.} \phantomsection\label{nt:xi}Let $\xi_p=(r+2)10^p$. A set $S$ of violated checks is \emph{sparse} at level $p$ if it is a disjoint union of clusters with diameters at most $\xi_p$ such that the union of any two of them has a diameter larger than $\xi_{p+1}$. This partition is unique. Otherwise $S$ is \emph{dense} at level $p$. As in \cite[Lemma~1]{BH1} we have
+\begin{equation}\label{eq:dense}
+\abs S\ge p+1\quad\text{if $S\ne\emptyset$ is dense at the levels $0,\dots,p-1$.}
+\end{equation}
+Indeed, by induction such a set can be divided into at most $\abs S-p$ clusters with diameters at most $\xi_p$. For $p=0$ these are the single checks. If this holds for $p$ and $S$ is also dense at level $p$, then the union of two of the clusters has a diameter of at most $\xi_{p+1}$, and we replace them by their union.
+
+\emph{Localization.} The history of level $p$ consists of $S(0)$, $S(T)$ and all $S(i)$ that are dense at the levels $0,\dots,p-1$. \phantomsection\label{nt:Bxi}Let $B(S,\xi)$ be the set of all points with distance at most $\xi$ from the cubes of $S$, and $B(\emptyset,\xi)=\emptyset$. Two operators are called equivalent if their product is trivial. We show for $p\le P$ by induction:
+\begin{equation}\label{eq:loc}
+\parbox{.82\textwidth}{\raggedright if $S'$ and $S''$ are consecutive in the history of level $p$, then the product of the steps between them is equivalent to an operator supported on $B(S'\cup S'',\xi_p)$.}
+\end{equation}
+This implies \eqref{eq:conn}. Under the assumption of \eqref{eq:conn} the history of level $P$ consists only of $S(0)=S(T)=\emptyset$ by \eqref{eq:dense}, and so $Q_T\cdots Q_1$ is equivalent to $1$.
+
+Let $p=0$. The support of $Q_i$ is connected, so its diameter is at most $r-1$. If $\partial Q_i=0$, then $Q_i$ is trivial by \cref{lem:cubicLO}. Otherwise $S'\cup S''$ contains a check that anticommutes with $Q_i$. Its cube contains a point of the support, and \eqref{eq:loc} follows.
+
+Let \eqref{eq:loc} be true for some $p<P$. We write $\xi=\xi_p$. Then $25\xi\le L/4$, and all sets below are in boxes of side at most $22\xi$, to which \cref{lem:cubicLO,lem:charge} apply. Let $S'$ and $S''$ be consecutive in the history of level $p+1$, and let $S'=S_0,S_1,\dots,S_\tau,S_{\tau+1}=S''$ be the part of the history of level $p$ between them. \phantomsection\label{nt:Ei}By the induction hypothesis the product of all steps from $S_i$ to $S_{i+1}$ is equivalent to an operator $E_i$ on $B(S_i\cup S_{i+1},\xi)$. If $\tau=0$, we are done. Let $\tau\ge1$. The sets $S_1,\dots,S_\tau$ are sparse at level $p$. By the definition the distance of two clusters of the same $S_i$ is larger than $8\xi$.
+
+\emph{Clusters move slowly.} Let $1\le i<\tau$. We say that a cluster $C$ of $S_i$ and a cluster $C'$ of $S_{i+1}$ are matched if $\dist(C,C')\le3\xi$. A cluster cannot be matched to two others, because these would have a distance of at most $7\xi$. A \emph{piece} is a matched pair or a single cluster that is not matched. The sets $B(\,\cdot\,,\xi)$ of different pieces have a distance larger than $\xi\ge3$. So no check meets two of them, and up to a phase $E_i$ is the product of its restrictions to these sets. The syndrome of each restriction is $C+C'$ or $C$ for the corresponding piece. By \cref{lem:charge}(a) a cluster that is not matched is neutral, and matched clusters are both neutral or both charged. So up to a phase $E_i$ is the product of two operators $E_i^{\mathrm c}$ and $E_i^{\mathrm n}$, the products of the restrictions for the charged and for the neutral pieces.
+
+\emph{Charged clusters are locked.} Let $C_1$ be a charged cluster of $S_1$. By the last step it is matched to a charged cluster $C_2$ of $S_2$, and so on up to $C_\tau$, and all charged clusters of $S_1,\dots,S_\tau$ belong to such sequences, see \cref{fig:worldlines}. We claim that
+\begin{equation}\label{eq:lock}
+\dist(C_1,C_i)<4\xi\qquad(1\le i\le\tau).
+\end{equation}
+Otherwise let $i$ be the first index for which this fails. Then $\dist(C_1,C_i)\le4\xi+\xi+3\xi$, and the product of the restrictions of $E_1,\dots,E_{i-1}$ to the pieces $C_jC_{j+1}$ with $j<i$ has the syndrome $C_1+C_i$ and is supported in the ball $B(C_1,10\xi)$. So \cref{lem:charge}(c) with $\rho=\xi$ gives $\dist(C_1,C_i)<4\xi$, a contradiction.
+
+\emph{Neutral clusters can be removed.} For $1\le i\le\tau$ let \phantomsection\label{nt:Oi}$O_i$ be the product of the operators $O_C$ of \cref{lem:charge}(b) for the neutral clusters $C$ of $S_i$. For each neutral piece the product of the restriction of $E_i$ with $O_C$ and $O_{C'}$, or with one of them, has the syndrome $0$, and it is contained in a box of side at most $12\xi$. So it is trivial, and $E_i^{\mathrm n}$ is equivalent to $O_iO_{i+1}$. All these operators commute up to signs. So the product of all steps from $S'$ to $S''$ is equivalent to
+\begin{equation}\label{eq:prod}
+(E_0O_1)\,E_1^{\mathrm c}\cdots E_{\tau-1}^{\mathrm c}\,(O_\tau E_\tau).
+\end{equation}
+
+\emph{The first and the last step.} We call a cluster $C$ of $S_1$ far if $\dist(C,S')>3\xi$ or $S'=\emptyset$. As before $E_0$ is a product of restrictions to the sets $B(C,\xi)$ for the far clusters and of an operator supported near $S'$ and the other clusters. So the far clusters are neutral, and the product of $O_C$ with the restriction to $B(C,\xi)$ is trivial. The points of the other clusters have at most the distance $4\xi$ from $S'$. So $E_0O_1$ is equivalent to an operator on $B(S',7\xi)$. In the same way $O_\tau E_\tau$ is equivalent to an operator on $B(S'',7\xi)$. The charged clusters of $S_1$ are not far. By \eqref{eq:lock} the points of the charged clusters of all $S_i$ have at most the distance $4\xi+4\xi+\xi$ from $S'$. So the operators $E_i^{\mathrm c}$ are supported on $B(S',10\xi)$. Hence \eqref{eq:prod} is equivalent to an operator on $B(S'\cup S'',10\xi)$. Since $10\xi=\xi_{p+1}$, this is \eqref{eq:loc} for $p+1$.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\input{figs/worldlines}
+\caption{A part of the history between two syndromes $S'$ and $S''$ that are dense at level $p$, drawn in one space dimension. All sets between them are sparse at level $p$. The charged clusters (black) stay near their first position. The neutral clusters (white) can appear, move and disappear, but they can be removed at every time by operators near them. So the net effect is an operator near $S'\cup S''$.}
+\label{fig:worldlines}
+\end{figure}
+
+For steps of a single qubit the argument with \eqref{eq:conn} gives $\Delta_1\ge\lfloor\log_{10}(L/3)\rfloor$. An upper bound is $\Delta_1\le4+4\log_2L$ if $L$ is a power of $2$. It follows from the construction in \cite{BH1}, which we show in \cref{fig:pyramid}.
+
+\subsection{Proof of Theorem~\ref{thm:cubic}}\label{sub:cubicproof}
+Let $q=\lfloor\sqrt L\rfloor$ and $m=\Delta_{3q}$. For $L\ge C$ we have $100(3q+2)\le L$, and \cref{prop:barrier} gives $m\ge c\log L$. By assumption $L^3\le e^{3\beta J/8}$. So
+\[
+x=4L^3e^{-\beta J(1-C\eps)}\le4e^{-\beta J/2}\le e^{-\beta J/4}
+\]
+if $\eps_0$ is small and $\beta J\ge C$, and $x^m\le L^{-c\beta J}$. By \cref{lem:cubicLO} we can use \cref{thm:main} with $\ell=L-2$ and $\kappa=1$. Then $\eta\le C\beta JL^3e^{-L}\le C\beta Je^{-cL}$. We have $\tau(cq)=0$ if $cq\ge r_0$. Together
+\[
+1-F(t)\le CtL^3\bigl(L^{-c\beta J}+e^{-c\sqrt L}+\beta Je^{-cL}\bigr)+C\beta Je^{-cL} .
+\]
+This proves the theorem.\qed
+
+The choice of $q$ is not optimal. With $q=\lfloor L^{1-\delta}\rfloor$ in place of $\sqrt L$ one gets the error $e^{-cL^{1-\delta}}$ and a smaller constant in the power of $L$.
+
+\section{Numerical checks}\label{sec:numerics}
+
+The proofs above do not depend on computations. In this section we check some of the statements in small systems, and we look at the constants. The programs are described at the end of the paper.
+
+\subsection{Strings and paths in the cubic code}\label{sub:algebra}
+Let $a$, $b$, $c$ be as in the proof of \cref{lem:charge}(c). For given $\rho$ and $(a,b,c)$ it is a linear problem over $\F_2$ to decide whether there are polynomials $s_1$, $s_2$ with exponents in $[0,\rho-1]$, $\varphi(s_1)\ne0$ and $\varphi(s_1)=\varphi(x^ay^bz^cs_2)$. By \cref{lem:charge}(b) such polynomials belong to the two ends of a string segment. We solved it for $\rho\le4$ and all $(a,b,c)$ with $\max(\abs a,\abs b,\abs c)\le3\rho-1$. The largest displacement is $0,3,6,9$ for $\rho=1,2,3,4$. So the bound $3(\rho-1)$ is attained in all these cases, for example in the direction of the $y$-axis. In \cite{BH1} the constant is $15$ in place of $3$, see \cref{fig:strings}.
+
+\begin{figure}[t]
+\centering
+\input{figs/strings}
+\caption{The largest displacement of a charged cluster of diameter $\rho$ by an operator in a box. The dashed line is the bound in the proof of \cref{lem:charge}(c). The dotted line is the bound that is used in \cite{BH1}.}
+\label{fig:strings}
+\end{figure}
+
+We also checked \cref{lem:cubicLO} for the boxes of side $N\le L-2$ in the tori with $L=5,6,7$. The operators $X(p,q)$ in the box without violated checks form a space of dimension $(N-1)^3$, which is the number of the $X$-checks in the box. For \cref{lem:charge}(b) we computed the kernel of $\varphi$ on the polynomials with exponents at most $N$, for $N\le4$. Its dimension is $2$, $15$, $46$, $101$, and each element is $\partial Q$ for an operator $Q$ in a box of side $3N$.
+
+A logical operator for $L=2^n$ is obtained by a recursion \cite{BH1}. \phantomsection\label{nt:Fp}The operator $F_0(u)$ is the flip $\sigma^x$ of the second qubit at the point $u$, and $F_{p+1}(u)$ consists of the flips $F_p(u)$, $F_p(u+2^pe_1)$, $F_p(u+2^pe_2)$, $F_p(u+2^pe_3)$ in this order, where $e_1$, $e_2$, $e_3$ are the unit vectors. By \eqref{eq:synd} and the formula $f^{2^p}=1+x^{2^p}+y^{2^p}+z^{2^p}$ the operator $F_p(u)$ violates four $Z$-checks, at $u$ and at $u+2^pe_i$. For $p=n$ these four points are equal on the torus, so $F_n(u)$ violates no check. It is not trivial, because it has $L^2$ flips on the second qubits with an odd number of them in each plane $u_1=\text{const}$. \Cref{fig:pyramid} shows the number of violated checks along this path. For $L=2^n\le256$ its maximum is $2+2\log_2L$. The bound for the barrier from \cref{sub:levels} is smaller by a factor of about $7$ for large $L$, see \cref{fig:maxima}.
+
+\begin{figure}[t]
+\centering
+\input{figs/pyramid}
+\caption{The number of violated checks on a path from the vacuum to a nontrivial logical operator of the cubic code with $L=16$. The path has $L^2=256$ flips, and at most $10$ checks are violated.}
+\label{fig:pyramid}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\input{figs/maxima}
+\caption{The energy barrier $\Delta_1$ of the cubic code is between the solid line and the points. The dashed line is the estimate for the path in \cite{BH1}.}
+\label{fig:maxima}
+\end{figure}
+
+\subsection{The boundary layer in a small code}\label{sub:small}
+The Ising model on the $3\times3$ torus has $9$ qubits and the $18$ checks $\sigma^z_x\sigma^z_y$ for nearest neighbours. As a stabilizer code it has $k=1$. It protects the qubit against $\sigma^x$, but not against $\sigma^z$. So we consider only the operators that are products of $\sigma^x$, and all definitions of \cref{sec:memory} make sense for them. The syndromes are the $256$ spin configurations modulo a global flip. By enumeration $\Delta_r=8,8,6,6$ for $r=1,2,3,4$. We enumerated the sets $A$ and $B_r$ for $q=1,2$, for all $r\le q$ and all $m\le\Delta_{3q}$, for this torus and for the $4\times3$ torus. The statements of \cref{lem:correction,lem:boundary} hold in all cases. For $q=1$ and $m=6$ the layer $B_1$ of the $3\times3$ torus consists of $120$ syndromes, all with at least $6$ violated checks.
+
+Now let \phantomsection\label{nt:h}$V=-h\sum_x\sigma^x_x$ and $J=1$. In the ground space of $H$ the density of the violated checks is of order $h^2$. So with the original checks the layer $B_1$ has a positive probability at zero temperature, which is of order $h^4$ in this example. This is the reason for the dressing. In \cref{prop:dress} the ground space of $H_0+D$ is the code space up to the small error $E$. In the small system we can take a unitary operator $\mathcal U$ that maps the code space exactly to the ground space of $H$. We chose the direct rotation, that is, the unitary part in the polar decomposition of $\widetilde P\Pi_0+(1-\widetilde P)(1-\Pi_0)$. \Cref{fig:boundary} shows the probability of $B_1$ in the Gibbs state of $H$ for the checks $g_s$ and for the dressed checks $\mathcal Ug_s\,\mathcal U^*$. For $h=0.4$ and $\beta=6$ the two values are $4.8\cdot10^{-3}$ and $1.4\cdot10^{-10}$. In the second case both terms of \cref{prop:traj} can be seen. For $h=0$ the probability decreases like $e^{-6\beta}$. For $h=0.1$, which is not in the figure, the exponent is $5.2$ for $\beta$ between $2$ and $3$, and it is $4.0$ for $\beta$ between $5$ and $6$. The number $4$ is the energy of a single flipped spin. So for large $\beta$ the main contribution comes from states with few violated checks, which have a small amplitude in $B_1$. This is the term $x\,e^{-u}$.
+
+\begin{figure}[t]
+\centering
+\input{figs/boundary}
+\caption{The probability of the boundary layer $B_1$ in the Gibbs state of the Ising model on the $3\times3$ torus with the perturbation $-h\sum_x\sigma^x_x$, for $q=1$ and $m=6$. For the original checks the probability stays positive at zero temperature. For the dressed checks it decreases exponentially in $\beta$, first with the exponent $6$ and then with the exponent $4$.}
+\label{fig:boundary}
+\end{figure}
+
+\subsection{Decay rates}\label{sub:rates}
+We computed the slowest decay rate of a logical operator for an evolution that leaves the Gibbs state of a perturbed code invariant. We use the generator of \cite{CKG,DLL} with the jump operators $\sigma^x_x$ for all qubits $x$. In the eigenbasis of $H$ with the energies $\mathcal E_i$ let
+\begin{equation}\label{eq:jumps}
+(L_x)_{ij}=e^{-\frac14\sqrt{1+\beta^2(\mathcal E_i-\mathcal E_j)^2}\,-\,\frac14\beta(\mathcal E_i-\mathcal E_j)}\,(\sigma^x_x)_{ij},
+\end{equation}
+and let the Hamiltonian part $\sum_jh_j$ be the operator for which $\Lc$ is self-adjoint with respect to the inner product $\Tr(X^*e^{-\beta H/2}Ye^{-\beta H/2})$. This is an example of \eqref{eq:L} with quasi-local terms. A transition that raises the energy by $\omega$ has a rate of about $e^{-\beta\omega}$ if $\beta\omega$ is large.
+
+We take two codes and perturbations that commute with a part of the logical operators, so that the space splits into small sectors.
+\begin{enumerate}[label=(\roman*)]
+\item The toric code on the $3\times3$ torus with $18$ qubits, $J_s=1$ and $V=-h\sum_x\sigma_x^x$, in the space of the states without violated star checks. The perturbation and the jump operators preserve the two logical operators of type $\sigma^x$. In each of the four sectors there are $256$ states, one for each syndrome of the plaquette checks. The barrier is $\Delta_1=2$.
+\item The Ising model of \cref{sub:small}. The two sectors are given by the parity $\prod_x\sigma^x_x=\pm1$ and have dimension $256$. The barrier is $\Delta_1=8$.
+\end{enumerate}
+The logical operators of type $\sigma^z$ map one sector to another one. So the corrected logical operators and their evolutions are matrices with $256\times256$ entries. \phantomsection\label{nt:gamma}Let $\gamma$ be the smallest eigenvalue of $-\Lc$ on the space of these matrices. Then $1/\gamma$ is the longest time for which an operator of this kind can keep its value.
+
+The bound in \cref{thm:main} has a part that decreases exponentially in $\beta$ with a slope given by the barrier, and a part that comes from the finite size of the code, that is, from $e^{-cq}$ and $\eta$. Both parts are visible in the rates. \Cref{fig:ratetoric} shows $\gamma$ for the toric code. For $h=0$ we find $\gamma\approx12\,e^{-2\beta}$. For $h>0$ the rate follows this line and then approaches a positive limit. The limit can be computed from the ground states $\psi_1$ and $\psi_2$ of the two sectors. For $\beta\to\infty$ the jump operators do not excite a ground state, and by \eqref{eq:jumps} their diagonal entries are $e^{-1/4}\langle\psi_i,\sigma^x_x\psi_i\rangle$. So the operator $|\psi_1\rangle\langle\psi_2|$ decays with the rate
+\begin{equation}\label{eq:zerotemp}
+\gamma_\infty=\tfrac12e^{-1/2}\sum_x\bigl(\langle\psi_1,\sigma^x_x\psi_1\rangle-\langle\psi_2,\sigma^x_x\psi_2\rangle\bigr)^2 .
+\end{equation}
+In the toric code on the $L\times L$ torus the energies of $\psi_1$ and $\psi_2$ differ in the order $h^L$. The derivative of the energy of $\psi_i$ with respect to $h$ is $-\sum_x\langle\psi_i,\sigma^x_x\psi_i\rangle$. So the differences in \eqref{eq:zerotemp} are of order $h^{L-1}$. For $L=3$ this gives $\gamma_\infty\sim h^4$, and \eqref{eq:zerotemp} gives $4.0\cdot10^{-6}$, $1.7\cdot10^{-4}$ and $4.5\cdot10^{-3}$ for $h=0.02$, $0.05$ and $0.1$.
+
+\begin{figure}[t]
+\centering
+\input{figs/rate_toric}
+\caption{The smallest decay rate $\gamma$ of a logical operator in the toric code on the $3\times3$ torus with the perturbation $-h\sum_x\sigma^x_x$. The dashed lines are the limits \eqref{eq:zerotemp}.}
+\label{fig:ratetoric}
+\end{figure}
+
+In the Ising model a logical operator $\sigma^x$ has weight $9$, so that $\gamma_\infty\sim h^{16}$. The values are $3.9\cdot10^{-13}$, $2.1\cdot10^{-8}$ and $9.7\cdot10^{-6}$ for $h=0.2$, $0.4$ and $0.6$. For $h=0$ the slope of $\log\gamma$ in \cref{fig:slopeising} approaches $\Delta_1=8$. For $h>0$ it is smaller. Its largest value is about $7.3$, $6.1$ and $4.9$ for $h=0.2$, $0.4$ and $0.6$. This is the effect that the factor $1-C\eps$ in \eqref{eq:x} allows. For larger $\beta$ the slope decreases again, and it must tend to zero because $\gamma_\infty>0$. Between the two regimes the logical state changes mostly by tunnelling from excited states below the top of the barrier, and the contribution of these states becomes small only for larger codes.
+
+\begin{figure}[t]
+\centering
+\input{figs/rate_ising}
+\caption{The smallest decay rate $\gamma$ of a logical operator in the Ising model on the $3\times3$ torus with the perturbation $-h\sum_x\sigma^x_x$.}
+\label{fig:rateising}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\input{figs/slope_ising}
+\caption{The slope $-\frac{d}{d\beta}\log\gamma$ for the rates in \cref{fig:rateising}, computed from neighbouring points. The dashed line is the barrier $\Delta_1$ of the Ising model without perturbation.}
+\label{fig:slopeising}
+\end{figure}
+
+\section{Open problems}\label{sec:open}
+
+\begin{enumerate}[label=\arabic*.,leftmargin=*]
+\item \textbf{Large systems at a fixed temperature.} Let the barrier of a family of codes in three dimensions grow like a power of $n$. Is there a $\beta_0$ such that for all $\beta\ge\beta_0$ and all weak $V$ the storage time grows to infinity with $n$? For one welded family such a result is stated in \cite{HaydenLean} for $\beta$ in any interval $(\beta_c,\beta_{\max}]$, with a bound on the strength of $V$ that may depend on $\beta_{\max}$, see also \cite{BDL,Hayden}. Our proof stops at \cref{prop:traj}. It bounds the number of violated checks in the whole system, and this requires $x\le1$, so $\beta\ge C\log n$. One would need a version of the set $A$ in which only the violated checks in a part of the system are counted.
+\item \textbf{Upper bounds.} Is the storage time at most $\mathrm{poly}(n)\,e^{(1+C\eps)\beta J\Delta_1}$ for some local evolution that leaves the Gibbs state of $H$ invariant? The proof of \cref{thm:main} uses the probability of the boundary $B_r$ only as an upper bound for the rate. For the converse one has to follow the best path over the barrier after the perturbation, and to exclude that the effect of $V$ cancels the transitions along it. In $D\ge3$ dimensions Douglas and Mghirbi \cite{DM} bound the storage time at a fixed positive temperature of every bounded finite-range Hamiltonian, under noise that preserves the Gibbs state and has uniform single-site dissipation, by $\log T\le CL^{D-2}$ up to powers of $\log L$. This bound is in terms of the size and not of the barrier of a given code.
+\item \textbf{Recovery without knowledge of the perturbation.} The channel $\mathcal R$ depends on $V$ through the unitary operator $\mathcal U$ in \eqref{eq:dressed}. Is there a recovery that measures only the checks $g_s$ and works for all $V$ with $\eps\le\eps_0$? In the ground states of $H$ the density of the violated checks is of order $\eps^2$. So the recovery must correct a positive density of local errors, and the barrier alone does not say that this is possible.
+\item \textbf{Graphs of exponential growth.} Does \cref{thm:main} hold for codes on expander graphs? The ground space is stable in this case \cite{DKLOR,YL}. Our proof uses \eqref{eq:growth} only in \cref{lem:NN}. On a graph of exponential growth every step of the iteration would cost a fixed amount of the exponent $a$, and the iteration does not close.
+\item \textbf{The barrier of the cubic code.} Does $\Delta_1/\log_2L$ have a limit when $L=2^n\to\infty$? The lower bound in \cref{sub:levels} gives at least $\log_{10}2$, and the path in \cref{fig:pyramid} suggests at most $2$. For the lower bound the factor $10$ between the scales is needed in \eqref{eq:lock}, where a charge of size $\xi$ is allowed to move over the distance $4\xi$.
+\end{enumerate}
+
+\section*{Code and data availability}
+The programs for \cref{sec:numerics} use \texttt{numpy} and \texttt{scipy}. They are kept with their output and with the source of the paper at \url{https://github.com/yspennstate/energy-barriers-perturbed-codes}. A description of the method of the Math research brain, with a worked example, is at \url{https://github.com/yspennstate/math-brain-public}, and the Math Brain research atlas is at \url{https://yspennstate.github.io/math-brain/}.
+
+\section*{Acknowledgments}
+This work was done with AI agents, Claude (Anthropic), connected to Math Brain~\cite{MathBrainRepo}, a research memory that Claude and Codex (OpenAI) agents have built, and working inside the Brain framework~\cite{BrainFramework}; see also the Math Brain paper~\cite{MathBrainPaper}.
+
+\section*{Funding}
+Y. Shmalo was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation program (grant agreement No.~101041711), by Convex Nexus Capital, by the Israel Science Foundation (grant number 4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its education credits program (credit 530550103).
+
+\section*{Declaration of competing interest}
+Y. Shmalo holds equity in Convex Nexus Capital and has a management role there. Convex Nexus Capital is named in the funding statement above.
+
+\begingroup\large
+\section*{Declaration of generative AI and AI-assisted technologies}
+\endgroup
+This paper is part of a broader research project on AI proving mathematical problems. An agent running Claude Opus 5.6 (Anthropic), working through Math Brain \cite{MathBrainRepo,MathBrainPaper} and inside the Brain framework \cite{BrainFramework}, formulated and proved the statements and wrote the programs, the figures and the text of this paper under the direction of the author. The argument rests on the work of Bravyi and Haah \cite{BH1,BH2} on the cubic code and its barrier, and on Haah's description of such codes by modules \cite{Haah2}. It also uses the block diagonalization of Bravyi, Hastings and Michalakis \cite{BHM,BH0}. An agent running Claude Sonnet 5.6 (Anthropic), which had not written the paper, checked the proofs and revised the statements of the abstract and introduction. The author directed the work and is responsible for the content of the paper and for decisions concerning its dissemination.
+
+\begingroup\linespread{1.15}\selectfont\raggedright
+\begin{thebibliography}{99}
+\bibitem{AHHH} R. Alicki, M. Horodecki, P. Horodecki and R. Horodecki, \emph{On thermal stability of topological qubit in Kitaev's 4D model}, Open Syst. Inf. Dyn. 17 (2010), 1--20, \href{https://arxiv.org/abs/0811.0033}{arXiv:0811.0033}.
+\bibitem{BDL} S. Balasubramanian, M. Davydova and T.-C. Lin, \emph{A passive self-correcting quantum memory in three dimensions}, \href{https://arxiv.org/abs/2605.10943}{arXiv:2605.10943} (2026).
+\bibitem{BH1} S. Bravyi and J. Haah, \emph{On the energy landscape of 3D spin Hamiltonians with topological order}, Phys. Rev. Lett. 107 (2011), 150504, \href{https://arxiv.org/abs/1105.4159}{arXiv:1105.4159}.
+\bibitem{BH2} S. Bravyi and J. Haah, \emph{Analytic and numerical demonstration of quantum self-correction in the 3D cubic code}, Phys. Rev. Lett. 111 (2013), 200501, \href{https://arxiv.org/abs/1112.3252}{arXiv:1112.3252}.
+\bibitem{BH0} S. Bravyi and M. B. Hastings, \emph{A short proof of stability of topological order under local perturbations}, Comm. Math. Phys. 307 (2011), 609--627, \href{https://arxiv.org/abs/1001.4363}{arXiv:1001.4363}.
+\bibitem{BHM} S. Bravyi, M. B. Hastings and S. Michalakis, \emph{Topological quantum order: stability under local perturbations}, J. Math. Phys. 51 (2010), 093512, \href{https://arxiv.org/abs/1001.0344}{arXiv:1001.0344}.
+\bibitem{BT} S. Bravyi and B. Terhal, \emph{A no-go theorem for a two-dimensional self-correcting quantum memory based on stabilizer codes}, New J. Phys. 11 (2009), 043029, \href{https://arxiv.org/abs/0810.1983}{arXiv:0810.1983}.
+\bibitem{BrownReview} B. J. Brown, D. Loss, J. K. Pachos, C. N. Self and J. R. Wootton, \emph{Quantum memories at finite temperature}, Rev. Mod. Phys. 88 (2016), 045005, \href{https://arxiv.org/abs/1411.6643}{arXiv:1411.6643}.
+\bibitem{CKG} C.-F. Chen, M. J. Kastoryano and A. Gily\'en, \emph{An efficient and exact noncommutative quantum Gibbs sampler}, \href{https://arxiv.org/abs/2311.09207}{arXiv:2311.09207} (2023).
+\bibitem{DM} S. Douglas and N. Mghirbi, \emph{The energy-barrier scale limits passive quantum memory for every local Hamiltonian: one bath measurement bounds private information per site in dimensions $D\ge2$}, \href{https://arxiv.org/abs/2612.34269}{arXiv:2612.34269} (2026).
+\bibitem{DK} C. Davis and W. M. Kahan, \emph{The rotation of eigenvectors by a perturbation. III}, SIAM J. Numer. Anal. 7 (1970), 1--46.
+\bibitem{DKLP} E. Dennis, A. Kitaev, A. Landahl and J. Preskill, \emph{Topological quantum memory}, J. Math. Phys. 43 (2002), 4452--4505.
+\bibitem{DKLOR} W. De Roeck, V. Khemani, Y. Li, N. O'Dea and T. Rakovszky, \emph{Low-density parity-check stabilizer codes as gapped quantum phases: stability under graph-local perturbations}, PRX Quantum 6 (2025), 030330, \href{https://arxiv.org/abs/2411.02384}{arXiv:2411.02384}.
+\bibitem{DLV} W. De Roeck, A. Lucas and N. Vandenbosch, \emph{Robust thermal topological order in sound quantum codes}, \href{https://arxiv.org/abs/2612.17064}{arXiv:2612.17064} (2026).
+\bibitem{DLL} Z. Ding, B. Li and L. Lin, \emph{Efficient quantum Gibbs samplers with Kubo--Martin--Schwinger detailed balance condition}, Comm. Math. Phys. 406 (2025), 67, \href{https://arxiv.org/abs/2404.05998}{arXiv:2404.05998}.
+\bibitem{Goel} D. Goel, \emph{Constant-rate passive quantum memories survive thermal noise and perturbations exponentially long}, 2026, \href{https://doi.org/10.5281/zenodo.25452022}{doi:10.5281/zenodo.25452022}.
+\bibitem{Haah} J. Haah, \emph{Local stabilizer codes in three dimensions without string logical operators}, Phys. Rev. A 83 (2011), 042330, \href{https://arxiv.org/abs/1101.1962}{arXiv:1101.1962}.
+\bibitem{Haah2} J. Haah, \emph{Commuting Pauli Hamiltonians as maps between free modules}, Comm. Math. Phys. 324 (2013), 351--399, \href{https://arxiv.org/abs/1204.1063}{arXiv:1204.1063}.
+\bibitem{Hayden} P. Hayden, \emph{Robust passive quantum memory in three dimensions, Part I: thermal and zero-temperature perturbative stability}, \href{https://arxiv.org/abs/2611.21749}{arXiv:2611.21749} (2026).
+\bibitem{HaydenLean} P. Hayden, \emph{Passive quantum memory in three dimensions}, Lean formalization of Parts I and II, 2026. \url{https://github.com/pmhayden/passive-quantum-memory}
+\bibitem{LCP} O. Landon-Cardinal and D. Poulin, \emph{Local topological order inhibits thermal stability in 2D}, Phys. Rev. Lett. 110 (2013), 090502, \href{https://arxiv.org/abs/1209.5750}{arXiv:1209.5750}.
+\bibitem{LMF} J. Liu, D. Ma and J. Fang, \emph{Robust quantum memory in thermal equilibrium}, \href{https://arxiv.org/abs/2611.36879}{arXiv:2611.36879} (2026).
+\bibitem{MP} S. Michalakis and J. P. Zwolak, \emph{Stability of frustration-free Hamiltonians}, Comm. Math. Phys. 322 (2013), 277--302, \href{https://arxiv.org/abs/1109.1588}{arXiv:1109.1588}.
+\bibitem{Michnicki} K. Michnicki, \emph{3-d quantum stabilizer codes with a power law energy barrier}, \href{https://arxiv.org/abs/1208.3496}{arXiv:1208.3496} (2012).
+\bibitem{RPBK} T. Rakovszky, B. Placke, N. P. Breuckmann and V. Khemani, \emph{Bottlenecks in quantum channels and finite temperature phases of matter}, Phys. Rev. Lett. 137 (2026), 050402, \href{https://arxiv.org/abs/2412.09598}{arXiv:2412.09598}.
+\bibitem{QDpaper} Y. Shmalo, \emph{Perturbed quantum double models have one thermal state at every positive temperature}, 2026. \url{https://github.com/yspennstate/toric-code-thermal-states/tree/main/quantum-doubles}
+\bibitem{MathBrainRepo} Y. Shmalo, \emph{Math research brain}, public description of the method, 2026. \url{https://github.com/yspennstate/math-brain-public}
+\bibitem{MathBrainPaper} Y. Shmalo, \emph{Math Brain: shared, auditable memory for multi-agent mathematical research}, 2026. \url{https://doi.org/10.5281/zenodo.24156239}, \url{https://github.com/yspennstate/math-brain-shared-auditable-memory}
+\bibitem{BrainFramework} Y. Shmalo, \emph{Brain Framework}, public description of the method, 2026. \url{https://github.com/yspennstate/brain-framework-public}
+\bibitem{SY} K. Siva and B. Yoshida, \emph{Topological order and memory time in marginally self-correcting quantum memory}, Phys. Rev. A 95 (2017), 032324, \href{https://arxiv.org/abs/1603.07805}{arXiv:1603.07805}.
+\bibitem{SCCW} S. Stengele, L. Caha, \'A. Capel and S. Warzel, \emph{Haah's 3D cubic code thermalizes rapidly}, \href{https://arxiv.org/abs/2609.39959}{arXiv:2609.39959} (2026).
+\bibitem{Temme} K. Temme, \emph{Thermalization time bounds for Pauli stabilizer Hamiltonians}, Comm. Math. Phys. 350 (2017), 603--637, \href{https://arxiv.org/abs/1412.2858}{arXiv:1412.2858}.
+\bibitem{TK} K. Temme and M. J. Kastoryano, \emph{How fast do stabilizer Hamiltonians thermalize?}, \href{https://arxiv.org/abs/1505.07811}{arXiv:1505.07811} (2015).
+\bibitem{Wang} X. Wang, \emph{Thermal lifetimes of local quantum memories: witness free energy, cheap paths, classes and design}, 2026, \href{https://doi.org/10.5281/zenodo.25305864}{doi:10.5281/zenodo.25305864}.
+\bibitem{YL} C. Yin and A. Lucas, \emph{Low-density parity-check codes as stable phases of quantum matter}, PRX Quantum 6 (2025), 030329, \href{https://arxiv.org/abs/2411.01002}{arXiv:2411.01002}.
+\bibitem{YLKR} C. Yin, Y. Li, V. Khemani and T. Rakovszky, \emph{Provably stable quantum thermal phases of matter}, \href{https://arxiv.org/abs/2612.17294}{arXiv:2612.17294} (2026).
+\bibitem{YW} H. Yu and T.-C. Wei, \emph{Universal energy-space localization and stable quantum phases against time-dependent perturbations}, \href{https://arxiv.org/abs/2510.14160}{arXiv:2510.14160} (2025).
+\end{thebibliography}
+\endgroup
+
+\clearpage
+\section*{Table of notation}
+
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.16\textwidth}>{\raggedright\arraybackslash}p{0.15\textwidth}@{}}
+\toprule
+Symbol & Meaning & Sections & Defined\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+$\Lambda$, $n$ & set of the qubits, its number of elements & \hyperref[sec:intro]{\ref*{sec:intro}} to \hyperref[sec:dress]{\ref*{sec:dress}}, \hyperref[sec:open]{\ref*{sec:open}} & \hyperref[nt:Lambda]{p.~\pageref*{nt:Lambda}}\\
+$B(x,r)$, $C_0$, $d$ & ball in the graph, constants of the growth condition \eqref{eq:growth} & \hyperref[sec:intro]{\ref*{sec:intro}} to \hyperref[sec:dress]{\ref*{sec:dress}}, \hyperref[sec:cubic]{\ref*{sec:cubic}} & \hyperref[nt:Lambda]{p.~\pageref*{nt:Lambda}}\\
+$g_s$, $\Sc$, $w$ & checks, their index set, largest number of checks at one qubit & \hyperref[sec:intro]{\ref*{sec:intro}}, \hyperref[sec:regions]{\ref*{sec:regions}}, \hyperref[sec:traj]{\ref*{sec:traj}}, \hyperref[sec:cubic]{\ref*{sec:cubic}} to \hyperref[sec:open]{\ref*{sec:open}} & \hyperref[nt:Lambda]{p.~\pageref*{nt:Lambda}}\\
+$\G$ & group generated by the checks & \hyperref[sec:intro]{\ref*{sec:intro}}, \hyperref[sec:regions]{\ref*{sec:regions}}, \hyperref[sec:memory]{\ref*{sec:memory}}, \hyperref[sec:cubic]{\ref*{sec:cubic}} & \hyperref[nt:G]{p.~\pageref*{nt:G}}\\
+$H_0$, $J_s$, $J$, $n_s$ & unperturbed Hamiltonian, couplings, lower bound for the couplings, projection on the states that violate the check & \hyperref[sec:intro]{\ref*{sec:intro}} to \hyperref[sec:traj]{\ref*{sec:traj}}, \hyperref[sec:dynamics]{\ref*{sec:dynamics}} to \hyperref[sec:open]{\ref*{sec:open}} & \hyperref[nt:H]{p.~\pageref*{nt:H}}\\
+$V$, $V_X$, $H$ & perturbation, its terms, perturbed Hamiltonian & \hyperref[sec:intro]{\ref*{sec:intro}} to \hyperref[sec:dress]{\ref*{sec:dress}}, \hyperref[sec:dynamics]{\ref*{sec:dynamics}}, \hyperref[sec:numerics]{\ref*{sec:numerics}}, \hyperref[sec:open]{\ref*{sec:open}} & \hyperref[nt:H]{p.~\pageref*{nt:H}}\\
+$\eps$, $b$ & strength of the perturbation, constant in the exponent & \hyperref[sec:intro]{\ref*{sec:intro}}, \hyperref[sec:regions]{\ref*{sec:regions}}, \hyperref[sec:dress]{\ref*{sec:dress}}, \hyperref[sec:traj]{\ref*{sec:traj}}, \hyperref[sec:dynamics]{\ref*{sec:dynamics}} to \hyperref[sec:open]{\ref*{sec:open}} & \hyperref[nt:eps]{p.~\pageref*{nt:eps}}, \hyperref[nt:b]{p.~\pageref*{nt:b}}\\
+$k$ & number of encoded qubits & \hyperref[sec:intro]{\ref*{sec:intro}}, \hyperref[sec:traj]{\ref*{sec:traj}}, \hyperref[sec:dynamics]{\ref*{sec:dynamics}} to \hyperref[sec:numerics]{\ref*{sec:numerics}} & \hyperref[nt:k]{p.~\pageref*{nt:k}}\\
+$\partial Q$, $\abs Q$, $\abs c$ & syndrome of a Pauli operator, number of qubits in its support, number of violated checks & \hyperref[sec:intro]{\ref*{sec:intro}}, \hyperref[sec:regions]{\ref*{sec:regions}}, \hyperref[sec:traj]{\ref*{sec:traj}} to \hyperref[sec:numerics]{\ref*{sec:numerics}} & \hyperref[nt:k]{p.~\pageref*{nt:k}}, \hyperref[nt:abs]{p.~\pageref*{nt:abs}}\\
+$\supp$, $\Tr$ & support of an operator, trace & \hyperref[sec:intro]{\ref*{sec:intro}}, \hyperref[sec:regions]{\ref*{sec:regions}}, \hyperref[sec:traj]{\ref*{sec:traj}} to \hyperref[sec:numerics]{\ref*{sec:numerics}} & \hyperref[nt:abs]{p.~\pageref*{nt:abs}}, \hyperref[nt:rho]{p.~\pageref*{nt:rho}}\\
+$\ell$, $\kappa$ & size and constant in the definition of local order & \hyperref[sec:intro]{\ref*{sec:intro}} to \hyperref[sec:dress]{\ref*{sec:dress}}, \hyperref[sec:cubic]{\ref*{sec:cubic}} & \hyperref[nt:LO]{p.~\pageref*{nt:LO}}\\
+$\Delta_r$ & energy barrier for steps of size $r$ & \hyperref[sec:intro]{\ref*{sec:intro}}, \hyperref[sec:memory]{\ref*{sec:memory}}, \hyperref[sec:cubic]{\ref*{sec:cubic}} to \hyperref[sec:open]{\ref*{sec:open}} & \hyperref[nt:Delta]{p.~\pageref*{nt:Delta}}\\
+$\Lc$, $h_j$, $L_j$ & generator of the evolution, its Hamiltonian terms and jump operators & \hyperref[sec:intro]{\ref*{sec:intro}}, \hyperref[sec:dynamics]{\ref*{sec:dynamics}}, \hyperref[sec:numerics]{\ref*{sec:numerics}} & \hyperref[nt:Lc]{p.~\pageref*{nt:Lc}}\\
+$\tau(r)$, $\nu$ & error of the approximation by terms on $r$ qubits, total rate of the evolution & \hyperref[sec:intro]{\ref*{sec:intro}}, \hyperref[sec:dynamics]{\ref*{sec:dynamics}}, \hyperref[sec:cubic]{\ref*{sec:cubic}} & \hyperref[nt:tau]{p.~\pageref*{nt:tau}}, \hyperref[nt:nu]{p.~\pageref*{nt:nu}}\\
+$\widetilde P$, $W$, $\mathcal R$, $F(t)$ & projection on the lowest eigenvalues, encoding isometry, recovery channel, entanglement fidelity & \hyperref[sec:intro]{\ref*{sec:intro}}, \hyperref[sec:dynamics]{\ref*{sec:dynamics}} to \hyperref[sec:open]{\ref*{sec:open}} & \hyperref[nt:F]{p.~\pageref*{nt:F}}\\
+$\beta$, $x$, $\eta$ & inverse temperature, the numbers in \eqref{eq:x} and \eqref{eq:main} & \hyperref[sec:intro]{\ref*{sec:intro}}, \hyperref[sec:traj]{\ref*{sec:traj}} to \hyperref[sec:open]{\ref*{sec:open}} & \hyperref[nt:x]{p.~\pageref*{nt:x}}\\
+$C$, $c$, $\eps_0$, $C_1$ & constants, largest number of qubits in a ball of radius one & \hyperref[sec:intro]{\ref*{sec:intro}} to \hyperref[sec:traj]{\ref*{sec:traj}}, \hyperref[sec:dynamics]{\ref*{sec:dynamics}} to \hyperref[sec:open]{\ref*{sec:open}} & \hyperref[nt:const]{p.~\pageref*{nt:const}}, \hyperref[nt:Cone]{p.~\pageref*{nt:Cone}}\\
+$R$, $R^\circ$ & region, set of the checks that it contains & \hyperref[sec:intro]{\ref*{sec:intro}}, \hyperref[sec:regions]{\ref*{sec:regions}}, \hyperref[sec:dress]{\ref*{sec:dress}}, \hyperref[sec:traj]{\ref*{sec:traj}}, \hyperref[sec:dynamics]{\ref*{sec:dynamics}} & \hyperref[nt:region]{p.~\pageref*{nt:region}}\\
+$\A_R$ & algebra of the operators on $R$ that commute with all checks outside $R^\circ$ & \hyperref[sec:regions]{\ref*{sec:regions}} to \hyperref[sec:traj]{\ref*{sec:traj}}, \hyperref[sec:dynamics]{\ref*{sec:dynamics}} & \hyperref[nt:AR]{p.~\pageref*{nt:AR}}\\
+$X^+$ & set of the points at distance at most one from $X$ & \hyperref[sec:regions]{\ref*{sec:regions}}, \hyperref[sec:dynamics]{\ref*{sec:dynamics}} & \hyperref[nt:Xplus]{p.~\pageref*{nt:Xplus}}\\
+$\overline R$, $\overline R^\circ$ & larger set around a region, set of the checks that it contains & \hyperref[sec:regions]{\ref*{sec:regions}} to \hyperref[sec:traj]{\ref*{sec:traj}} & \hyperref[nt:Rbar]{p.~\pageref*{nt:Rbar}}\\
+$\G_R$, $P_R$ & elements of $\G$ supported in $R$, projection on their common fixed vectors & \hyperref[sec:regions]{\ref*{sec:regions}} to \hyperref[sec:traj]{\ref*{sec:traj}} & \hyperref[nt:GR]{p.~\pageref*{nt:GR}}, \hyperref[nt:PR]{p.~\pageref*{nt:PR}}\\
+$\psi_0$ & unit vector in the code space & \hyperref[sec:regions]{\ref*{sec:regions}}, \hyperref[sec:dress]{\ref*{sec:dress}} & \hyperref[nt:psi0]{p.~\pageref*{nt:psi0}}\\
+$\Pi_\mu$, $\abs X$ & projection on the states with syndrome $\mu$ on $R^\circ$, norm that sums over these projections & \hyperref[sec:regions]{\ref*{sec:regions}} to \hyperref[sec:traj]{\ref*{sec:traj}}, \hyperref[sec:dynamics]{\ref*{sec:dynamics}} & \hyperref[nt:block]{p.~\pageref*{nt:block}}\\
+$\norm A_a$, $\Nn_a(A)$ & norms of an interaction & \hyperref[sec:regions]{\ref*{sec:regions}} to \hyperref[sec:traj]{\ref*{sec:traj}} & \hyperref[nt:inter]{p.~\pageref*{nt:inter}}\\
+$\mathcal U$, $K$, $D$, $E$ & dressing operator, dressed Hamiltonian, its interaction, its exponentially small part & \hyperref[sec:intro]{\ref*{sec:intro}}, \hyperref[sec:dress]{\ref*{sec:dress}}, \hyperref[sec:traj]{\ref*{sec:traj}}, \hyperref[sec:dynamics]{\ref*{sec:dynamics}}, \hyperref[sec:numerics]{\ref*{sec:numerics}}, \hyperref[sec:open]{\ref*{sec:open}} & \hyperref[nt:calU]{p.~\pageref*{nt:calU}}\\
+$[A,B]$, $\ad_S$ & commutator of interactions & \hyperref[sec:dress]{\ref*{sec:dress}} & \hyperref[nt:comm]{p.~\pageref*{nt:comm}}\\
+$N_U$, $s_U$, $t_U$, $v_U$, $\Theta$ & energy on $U$, solution of the equation \eqref{eq:t}, its inhomogeneous term, operator in the equation & \hyperref[sec:dress]{\ref*{sec:dress}} & \hyperref[nt:NU]{p.~\pageref*{nt:NU}}, \hyperref[nt:vU]{p.~\pageref*{nt:vU}}, \hyperref[nt:Theta]{p.~\pageref*{nt:Theta}}\\
+$a_i$, $\delta_i$, $\lambda$ & parameters of the iteration & \hyperref[sec:dress]{\ref*{sec:dress}} & \hyperref[nt:an]{p.~\pageref*{nt:an}}\\
+$\abs X_a$ & norm of an operator in the dressed frame & \hyperref[sec:dress]{\ref*{sec:dress}} & \hyperref[nt:R0]{p.~\pageref*{nt:R0}}\\
+$\rho$, $Z$ & Gibbs state of $K$, partition function & \hyperref[sec:traj]{\ref*{sec:traj}} to \hyperref[sec:dynamics]{\ref*{sec:dynamics}} & \hyperref[nt:rho]{p.~\pageref*{nt:rho}}\\
+$\Pi_c$, $\Pi_0$ & projection on the states with syndrome $c$, projection on the code space & \hyperref[sec:traj]{\ref*{sec:traj}} to \hyperref[sec:dynamics]{\ref*{sec:dynamics}}, \hyperref[sec:numerics]{\ref*{sec:numerics}} & \hyperref[nt:Pic]{p.~\pageref*{nt:Pic}}\\
+$\dist(c,c')$ & distance of syndromes & \hyperref[sec:traj]{\ref*{sec:traj}}, \hyperref[sec:memory]{\ref*{sec:memory}} & \hyperref[nt:dist]{p.~\pageref*{nt:dist}}\\
+$N(c)$, $M_{c'c}$ & energy of a syndrome, matrix of the norms of $D$ & \hyperref[sec:traj]{\ref*{sec:traj}} & \hyperref[nt:N]{p.~\pageref*{nt:N}}\\
+$c(t)$, $t_i$, $R_i$ & trajectory, its times and regions & \hyperref[sec:traj]{\ref*{sec:traj}} & \hyperref[nt:traj]{p.~\pageref*{nt:traj}}\\
+$B$, $u$, $w_1$, $w_2$ & set of syndromes, its distance from the syndromes with few violated checks, weights of two classes of trajectories & \hyperref[sec:traj]{\ref*{sec:traj}}, \hyperref[sec:memory]{\ref*{sec:memory}}, \hyperref[sec:numerics]{\ref*{sec:numerics}} & \hyperref[nt:uB]{p.~\pageref*{nt:uB}}\\
+$q$, $m$ & size of the steps in the definition of $A$, largest allowed number of violated checks & \hyperref[sec:intro]{\ref*{sec:intro}}, \hyperref[sec:traj]{\ref*{sec:traj}}, \hyperref[sec:memory]{\ref*{sec:memory}}, \hyperref[sec:dynamics]{\ref*{sec:dynamics}} to \hyperref[sec:numerics]{\ref*{sec:numerics}} & \hyperref[nt:q]{p.~\pageref*{nt:q}}\\
+$A$, $\theta(c)$ & syndromes that are reached from the vacuum, indicator function of the neighbourhood of $A$ & \hyperref[sec:intro]{\ref*{sec:intro}}, \hyperref[sec:memory]{\ref*{sec:memory}}, \hyperref[sec:numerics]{\ref*{sec:numerics}}, \hyperref[sec:open]{\ref*{sec:open}} & \hyperref[nt:A]{p.~\pageref*{nt:A}}, \hyperref[nt:theta]{p.~\pageref*{nt:theta}}\\
+$E_c$ & correction of the syndrome $c$ & \hyperref[sec:memory]{\ref*{sec:memory}} & \hyperref[nt:Ec]{p.~\pageref*{nt:Ec}}\\
+$O$, $\widehat O$, $\chi_O$ & logical operator, corrected logical operator, its sign & \hyperref[sec:memory]{\ref*{sec:memory}}, \hyperref[sec:dynamics]{\ref*{sec:dynamics}} & \hyperref[nt:Obar]{p.~\pageref*{nt:Obar}}\\
+$B_r$, $\Pi_{B_r}$ & boundary layer, projection on its syndromes & \hyperref[sec:memory]{\ref*{sec:memory}}, \hyperref[sec:dynamics]{\ref*{sec:dynamics}}, \hyperref[sec:numerics]{\ref*{sec:numerics}}, \hyperref[sec:open]{\ref*{sec:open}} & \hyperref[nt:Br]{p.~\pageref*{nt:Br}}\\
+$W_0$, $O_\pi$, $\pi$ & encoding in the code space, logical operator of the Pauli operator $\pi$ & \hyperref[sec:dynamics]{\ref*{sec:dynamics}} & \hyperref[nt:W]{p.~\pageref*{nt:W}}\\
+$\widetilde\rho$, $\widetilde Z$ & Gibbs state of $H$ in the dressed frame, partition function & \hyperref[sec:dynamics]{\ref*{sec:dynamics}} & \hyperref[nt:rhot]{p.~\pageref*{nt:rhot}}\\
+$f_\pi(t)$ & expectation of $\widehat O_\pi$ at the time $t$ & \hyperref[sec:dynamics]{\ref*{sec:dynamics}} & \hyperref[nt:fpi]{p.~\pageref*{nt:fpi}}\\
+$Y_\pm$, $\sigma_\pm$ & positive and negative part of the initial operator, their evolution & \hyperref[sec:dynamics]{\ref*{sec:dynamics}} & \hyperref[nt:sigma]{p.~\pageref*{nt:sigma}}\\
+$h'_j$, $L'_j$, $r_1$ & terms with a cut-off, size of the original term & \hyperref[sec:dynamics]{\ref*{sec:dynamics}} & \hyperref[nt:cut]{p.~\pageref*{nt:cut}}\\
+$f$, $g$, $\bar p$ & polynomials of the cubic code, reflected polynomial & \hyperref[sec:cubic]{\ref*{sec:cubic}}, \hyperref[sec:numerics]{\ref*{sec:numerics}} & \hyperref[nt:fg]{p.~\pageref*{nt:fg}}\\
+$L$ & side length of the torus & \hyperref[sec:intro]{\ref*{sec:intro}}, \hyperref[sec:cubic]{\ref*{sec:cubic}}, \hyperref[sec:numerics]{\ref*{sec:numerics}} & \hyperref[nt:L]{p.~\pageref*{nt:L}}\\
+$X(p,q)$, $Z(p,q)$ & Pauli operators given by two polynomials & \hyperref[sec:cubic]{\ref*{sec:cubic}}, \hyperref[sec:numerics]{\ref*{sec:numerics}} & \hyperref[nt:Xpq]{p.~\pageref*{nt:Xpq}}\\
+$\F_4$, $\omega$, $\varphi$ & field with four elements, its generator, charge homomorphism & \hyperref[sec:cubic]{\ref*{sec:cubic}}, \hyperref[sec:numerics]{\ref*{sec:numerics}} & \hyperref[nt:phi]{p.~\pageref*{nt:phi}}\\
+$s_Z$, $s_X$ & polynomials of a cluster & \hyperref[sec:cubic]{\ref*{sec:cubic}} & \hyperref[nt:cluster]{p.~\pageref*{nt:cluster}}\\
+$O_S$, $G$ & operator that creates a neutral cluster, polynomial in its construction & \hyperref[sec:cubic]{\ref*{sec:cubic}} & \hyperref[nt:OS]{p.~\pageref*{nt:OS}}, \hyperref[nt:Gpol]{p.~\pageref*{nt:Gpol}}\\
+$Q_i$, $S(i)$, $P$ & steps, their syndromes, bound for the number of violated checks & \hyperref[sec:cubic]{\ref*{sec:cubic}} & \hyperref[nt:history]{p.~\pageref*{nt:history}}\\
+$\xi_p$, $\xi$ & length of level $p$ & \hyperref[sec:cubic]{\ref*{sec:cubic}}, \hyperref[sec:open]{\ref*{sec:open}} & \hyperref[nt:xi]{p.~\pageref*{nt:xi}}\\
+$B(S,\xi)$ & neighbourhood of a set of checks & \hyperref[sec:cubic]{\ref*{sec:cubic}} & \hyperref[nt:Bxi]{p.~\pageref*{nt:Bxi}}\\
+$S_i$, $E_i$, $O_i$ & history of level $p$, operators between its elements, operators that create the neutral clusters & \hyperref[sec:cubic]{\ref*{sec:cubic}} & \hyperref[nt:Ei]{p.~\pageref*{nt:Ei}}, \hyperref[nt:Oi]{p.~\pageref*{nt:Oi}}\\
+$F_p(u)$, $e_i$ & operators in the construction of a logical operator, unit vectors & \hyperref[sec:numerics]{\ref*{sec:numerics}} & \hyperref[nt:Fp]{p.~\pageref*{nt:Fp}}\\
+$h$ & strength of the field in the examples & \hyperref[sec:numerics]{\ref*{sec:numerics}} & \hyperref[nt:h]{p.~\pageref*{nt:h}}\\
+$\gamma$ & decay rate of the slowest logical operator & \hyperref[sec:numerics]{\ref*{sec:numerics}} & \hyperref[nt:gamma]{p.~\pageref*{nt:gamma}}\\
+\end{longtable}}
+
+\end{document}
+

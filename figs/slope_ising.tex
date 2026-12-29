@@ -1,0 +1,14 @@
+\begin{tikzpicture}
+\begin{axis}[width=0.66\textwidth,height=0.38\textwidth,xlabel={$\beta$},ylabel={$-\frac{d}{d\beta}\log\gamma$},legend pos=outer north east,tick label style={font=\small},label style={font=\small},legend style={font=\small,draw=none,fill=none},legend cell align=left]
+\addplot[blue!75!black,mark=*,mark size=1.5pt,thick] coordinates {(0.625,5.4118) (0.875,6.49324) (1.125,7.23261) (1.375,7.63386) (1.625,7.82123) (1.875,7.9063) (2.25,7.95721)};
+\addlegendentry{$h=0$}
+\addplot[red!80!black,mark=square*,mark size=1.5pt,thick] coordinates {(0.625,5.29481) (0.875,6.28051) (1.125,6.92124) (1.375,7.23403) (1.625,7.33248) (1.875,7.31424) (2.25,7.15855)};
+\addlegendentry{$h=0.2$}
+\addplot[green!45!black,mark=triangle*,mark size=1.5pt,thick] coordinates {(0.625,4.96645) (0.875,5.68565) (1.125,6.04428) (1.375,6.10176) (1.625,5.9695) (1.875,5.74176) (2.25,5.33074)};
+\addlegendentry{$h=0.4$}
+\addplot[orange!90!black,mark=diamond*,mark size=1.5pt,thick] coordinates {(0.625,4.49977) (0.875,4.88408) (1.125,4.91525) (1.375,4.71007) (1.625,4.3866) (1.875,4.02313) (2.25,3.39939)};
+\addlegendentry{$h=0.6$}
+\addplot[black,dashed,mark=none,mark size=1.5pt,thick] coordinates {(0.5,8) (2.5,8)};
+\addlegendentry{$\Delta_1=8$}
+\end{axis}
+\end{tikzpicture}
