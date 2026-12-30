@@ -1,5 +1,7 @@
 # Energy barriers protect quantum memories against perturbations of the Hamiltonian
 
+Paper: [main.pdf](main.pdf)
+
 Yitzchak Shmalo
 
 For a stabilizer code on a lattice with local topological order, a weak local perturbation of the
